@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.12.1';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.13.0';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -1706,6 +1706,7 @@ window.fakeStrum = (fret, up = false) => {
 // ---------- songs ----------
 function validSong(s) { return s && Array.isArray(s.verses) && Array.isArray(s.lines) && s.title; }
 function useSong(song) {
+  if (typeof applyRockSheet === 'function') song = applyRockSheet(song);   // a Rock Out song with your chord sheet: its words and chords
   S.song = song;
   if (S.tempo > (song.normalTempo || 80)) S.tempo = song.normalTempo || 80;
   if (song.youtube) S.tempo = song.normalTempo || 100;
@@ -1742,6 +1743,7 @@ async function loadSongList() {
   } catch {}
   // songs you imported from chord sheets / lyrics files (kept in this browser)
   try { for (const x of savedImports()) if (validSong(x.song)) S.songs.push(x); } catch {}
+  if (typeof addSheetEntries === 'function') addSheetEntries();   // Rock Out songs with your chord sheet
   fillSongPicker();
   const want = store.get('song', null);
   const pick = S.songs.find(x => x.id === want) || S.songs[0];
@@ -1781,7 +1783,8 @@ $('mg-list').addEventListener('click', e => {
   const id = row.dataset.id;
   if (e.target.classList.contains('mg-del')) {
     if (!e.target.classList.contains('armed')) { e.target.classList.add('armed'); e.target.textContent = 'Sure? Delete'; return; }
-    if (isUserSong(id)) removeImport(id);
+    if (id.startsWith('sheet:')) setSheet(id.slice(6), null);   // a Rock Out song with your sheet: forget the sheet
+    else if (isUserSong(id)) removeImport(id);
     else store.set('deletedSongs', [...new Set([...store.get('deletedSongs', []), id])]);   // built-in: never load it again
     S.songs = S.songs.filter(s => s.id !== id);
     row.remove();

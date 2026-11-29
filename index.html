@@ -96,6 +96,9 @@
   #settings-panel .tools { border-top:1px solid var(--line); padding-top:12px; }
   dialog#manage-dlg { background:var(--panel); color:var(--fg); border:1px solid #3a404b; border-radius:14px; padding:18px 20px; width:min(560px, 92vw); }
   dialog#manage-dlg::backdrop { background:#0009; }
+  dialog#sheet-dlg { background:var(--panel); color:var(--fg); border:1px solid #3a404b; border-radius:14px; padding:18px 20px; width:min(720px, 94vw); }
+  dialog#sheet-dlg::backdrop { background:#0009; }
+  #sheet-status { color:#9aa3b2; }
   .mg-row { display:flex; align-items:center; gap:10px; padding:6px 0; border-bottom:1px solid var(--line); }
   .mg-row input { flex:1; font:inherit; background:#22262d; color:var(--fg); border:1px solid #3a404b; border-radius:7px; padding:6px 10px; }
   .mg-row.mg-hidden input { opacity:.45; }
@@ -205,7 +208,7 @@
 
     <div id="yt-panel" class="panel hidden">
       <div id="yt-box"><div id="yt"></div></div>
-      <div id="yt-note"><b>🎸 Rock Out</b> · plays along with the artist's official video on YouTube · use ▶ Listen or Fixed tempo · the Tempo slider slows it down<br>Uses YouTube's player: by playing you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> · <a href="https://github.com/strumalong9779/StrumAlong/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></div>
+      <div id="yt-note"><b>🎸 Rock Out</b> · plays along with the artist's official video on YouTube · use ▶ Listen or Fixed tempo · the Tempo slider slows it down<br><span style="display:inline-block;margin:6px 0 2px"><button id="sheet-btn" type="button">📋 Add a chord sheet (for the words)</button> <span id="sheet-status"></span></span><br>Uses YouTube's player: by playing you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> · <a href="https://github.com/strumalong9779/StrumAlong/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></div>
     </div>
 
     <div id="lane-wrap" class="panel" style="padding:10px">
@@ -240,11 +243,21 @@
     <button id="mg-done" class="primary">Done</button>
   </div>
 </dialog>
+<dialog id="sheet-dlg">
+  <h2>Chord sheet for <span id="sheet-song"></span></h2>
+  <div class="kbd" style="margin-bottom:10px">Paste a chord sheet for this song: chords above the words, or ChordPro. StrumAlong lines it up with the record's timing; where the sheet and the Listener disagree, the sheet's chords win, and the words show under the chords. Your sheet stays in this browser only: it is never uploaded and never saved into a song file.</div>
+  <textarea id="sheet-text" spellcheck="false" style="width:100%; height:300px; background:#0e1116; color:var(--fg); border:1px solid #3a404b; border-radius:8px; padding:8px; font:12px/1.4 ui-monospace,Menlo,monospace"></textarea>
+  <div id="sheet-msg" style="color:var(--bad); min-height:1.4em; margin-top:6px"></div>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px">
+    <button id="sheet-remove">Remove sheet</button>
+    <span><button id="sheet-cancel">Cancel</button> <button id="sheet-use" class="primary">Use this sheet</button></span>
+  </div>
+</dialog>
 <div id="msg" class="hidden"></div>
 <div id="drop" class="hidden">Drop a chord sheet, ChordPro, lyrics or song file</div>
 <script>
   // Always load the newest code (otherwise Chrome may reuse a stale cached copy).
-  for (const f of ['app.js', 'importer.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+  for (const f of ['app.js', 'importer.js', 'sheet.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <!-- Anonymous visit count (GoatCounter: no cookies, nothing personal). Not counted when run from your own computer. -->
 <script data-goatcounter="https://strumalong.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
