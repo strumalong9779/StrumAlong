@@ -125,7 +125,7 @@ function singRender() {
   $('sing-toggle').textContent = SING.on ? 'Turn off' : 'Turn on';
   const bt = SING.on && BT_RE.test(SING.out);
   chip.className = 'chip' + (SING.on && SING.connected && !bt ? ' ok' : '');
-  chip.textContent = SING.err ? SING.err : !SING.on ? 'off'
+  chip.textContent = SING.err ? SING.err : !SING.on ? 'experimental'
     : !SING.connected ? 'plug in wired headphones' : bt ? 'Bluetooth: you will hear a delay' : 'on';
   $('sing-speakers').classList.toggle('hidden', !(SING.on && !SING.connected));
   $('sing-str-val').textContent = SING.strength < 35 ? 'gentle' : SING.strength < 75 ? 'medium' : SING.strength < 95 ? 'strong' : 'hard (robot)';
