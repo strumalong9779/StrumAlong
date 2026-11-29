@@ -3,6 +3,13 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.14.0 — November 2026
+- **🎙 Singing corrector.** Sing into the microphone and hear yourself in your headphones, moved onto the notes of the key you set. Finds your pitch with YIN (de Cheveigné and Kawahara, 2002) and moves it with pitch-synchronous overlap-add (Moulines and Charpentier, 1990); about 30 ms of delay in StrumAlong plus your computer's own.
+- **You set the key; it never changes by itself.** The card shows the key the song's chords suggest (**Use it**), and a heads-up before the song changes key (“Coming up: F major · ▲ 3”). Change key with ▲▼, `[` `]`, Page Up / Page Down, a USB foot pedal (**Learn my pedal**), or a 👍 / 👎 to the camera (MediaPipe Gesture Recognizer; off by default, the picture stays on your computer). Each song remembers the key you picked.
+- **Strength** (gentle to hard) and **Voice volume** sliders. **Wired headphones only:** on the computer's speakers the voice stays off so it can't howl (there's a button to play it anyway); Bluetooth gets a warning about the delay.
+- Rock Out's video now sizes itself to the space left on the screen, so the chord strip always stays in view.
+- Nothing is recorded, saved or sent.
+
 ## 1.13.1 — November 2026
 - **Rock Out fits on one screen.** For Rock Out songs only: a slim chord bar on top, the video and the words side by side (the line before, the current line big, and the next two), and the chord strip full width below. The fret list, guitar setup and your pace move into a drawer: **🎸 Frets & setup** at the top opens it. The other songs look exactly as before.
 - Fix: a chord sheet's B♭, E♭ and A♭ no longer come out as A#, D# and G# ("Not on any fret: A#"). The frets also match a chord spelled either way.

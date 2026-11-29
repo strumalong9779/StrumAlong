@@ -15,12 +15,15 @@ StrumAlong is a free, open-source play-along app that runs in your web browser. 
 
 - **Your settings and songs** (volume, tempo, the song you picked, songs you added or made with the Listener, chord sheets you paste into Rock Out) are saved in your own browser (local storage). They never leave your computer, and clearing your browser data deletes them.
 - **The microphone (the Listener and 🎤 Any instrument):** the sound is analysed live to work out chords. **No audio is ever recorded, saved or sent anywhere.** The Listener keeps only a pitch summary in memory, and a finished song holds only chord names and times; Any instrument keeps only the last few seconds of pitch strengths, to judge the chord you just played. The microphone is used only while the Listener is listening or Any instrument is switched on, and stops when you stop it.
+- **🎙 The singing corrector:** your voice goes in through the microphone and straight back out to your headphones, a few hundredths of a second later. **It is never recorded, saved or sent anywhere.** The key you pick and your strength, volume and pedal settings are saved in your browser.
+- **The camera (only if you turn on 👍 / 👎 in the singing corrector):** the picture is read on your own computer to spot a thumbs up or down, and is never recorded, saved or sent anywhere. It stops when you untick the box or turn the corrector off.
 - **The guitar:** StrumAlong talks to your AeroBand guitar over Bluetooth on your own computer. Nothing about it is sent anywhere.
 
 ## What other services see
 
 - **Visit counter:** the hosted site counts visits with [GoatCounter](https://www.goatcounter.com/help/privacy), which uses no cookies and keeps no personal data (page, referring site, browser type, screen size and country; IP addresses are not stored).
 - **Guitar sounds** load from GitHub Pages and jsDelivr, which see an ordinary web request, like any website.
+- **The 👍 / 👎 hand-sign reader** (only if you turn it on) downloads Google's MediaPipe software from jsDelivr and its hand model from Google's storage servers, an ordinary web request each; your camera picture is not sent.
 - **YouTube**, as described above, when a Rock Out video plays.
 
 StrumAlong does not sell, share or collect any personal information, and serves no ads of its own.

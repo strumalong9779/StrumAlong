@@ -121,10 +121,10 @@
   #lyr-prev, #lyr-next2, .rock-only { display:none; }
   body.rock .rock-only { display:inline-block; }
   body.rock #lyr-prev, body.rock #lyr-next2 { display:flex; }
-  body.rock main { grid-template-columns:minmax(0,1fr); padding-top:12px; }
-  body.rock main > section { display:grid; grid-template-columns:minmax(0,56fr) minmax(0,44fr); grid-template-areas:"now now" "yt lyr" "lane lane"; gap:12px; align-content:start; }
+  body.rock main { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); padding-top:12px; }
+  body.rock main > section { display:grid; grid-template-columns:minmax(0,56fr) minmax(0,44fr); grid-template-areas:"now now" "yt lyr" "lane lane"; grid-template-rows:auto minmax(170px,1fr) auto; gap:12px; min-height:0; }
   body.rock #now-row { grid-area:now; }
-  body.rock #yt-panel { grid-area:yt; }
+  body.rock #yt-panel { grid-area:yt; display:flex; flex-direction:column; min-height:0; }
   body.rock #lyrics { grid-area:lyr; margin-top:0; overflow:hidden; }
   body.rock #lane-wrap { grid-area:lane; margin-top:0; }
   body.rock #now-card { min-height:0; padding:8px 18px; gap:16px; }
@@ -135,7 +135,7 @@
   body.rock #now-sub { font-size:14px; margin-top:2px; }
   body.rock #next-card { width:160px; padding:8px 16px; }
   body.rock #next-chord { font-size:30px; margin-top:2px; }
-  body.rock #yt-box { max-width:none; width:min(100%, max(320px, calc((100vh - 470px) * 16 / 9))); }
+  body.rock #yt-box { flex:1 1 auto; min-height:0; width:auto; max-width:100%; aspect-ratio:16/9; }
   body.rock #yt-note { font-size:11px; line-height:1.4; }
   body.rock canvas#lane { height:100px; }
   body.rock .yt-about { display:none; }
@@ -150,6 +150,31 @@
     transform:translateX(105%); transition:transform .2s; box-shadow:-12px 0 32px #000a; }
   body.rock.side-open main > aside { transform:none; }
   #side-close { float:right; padding:2px 9px; }
+
+  /* 🎙 Singing corrector */
+  #sing-btn.on { background:#3a2d1d; border-color:#f2a65a; color:#f2c48a; }
+  #sing-panel { position:absolute; right:0; top:calc(100% + 10px); z-index:55; background:var(--panel); border:1px solid #3a404b;
+    border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:11px; width:360px; box-shadow:0 12px 32px #000a; font-size:13px; color:var(--dim); }
+  #sing-panel b { color:var(--fg); }
+  #sing-panel .row { display:flex; align-items:center; gap:10px; }
+  #sing-panel input[type=range] { flex:1; accent-color:#f2a65a; }
+  #sing-panel .warn { background:#3a2d1d; color:#f2c48a; border-radius:8px; padding:8px 10px; }
+  #sing-card { width:250px; border-radius:14px; background:#22262d; padding:10px 14px; display:flex; flex-direction:column; gap:4px; }
+  #sing-card .cap { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.09em; }
+  #sing-card .top { display:flex; align-items:center; gap:10px; }
+  #sing-key { font-size:24px; font-weight:700; line-height:1.1; }
+  #sing-key.flash { animation:singflash .5s; }
+  @keyframes singflash { from { color:#f2a65a; } to { color:var(--fg); } }
+  #sing-rel { color:var(--dim); font-size:13px; }
+  #sing-card .btns { margin-left:auto; display:flex; flex-direction:column; gap:4px; }
+  #sing-card .btns button { padding:2px 14px; font-size:15px; line-height:1.2; }
+  #sing-hint { font-size:13px; color:var(--dim); }
+  #sing-hint .ahead { color:#f2c48a; }
+  #sing-hint button { padding:1px 8px; font-size:12px; }
+  #sing-you { font-size:13px; color:#9aa3b2; font-variant-numeric:tabular-nums; min-height:1.2em; }
+  #sing-cam { width:72px; border-radius:6px; transform:scaleX(-1); }
+  body.rock #sing-card { padding:6px 12px; gap:2px; }
+  body.rock #sing-key { font-size:20px; }
 </style>
 </head>
 <body>
@@ -196,6 +221,23 @@
   <div class="grp"><button id="mic-btn" title="EXPERIMENTAL · Any instrument: play a real guitar, keyboard, ukulele… StrumAlong listens through the microphone and hears the chords you play, so Follow me, Fixed tempo and Free play work without the AeroBand. Nothing is recorded. Click again to turn it off. Tip: headphones, so it hears only you.">🎤 Any instrument</button><span id="mic-chip" class="chip">experimental</span></div>
   <!-- Settings -->
   <button id="side-btn" class="rock-only" type="button" title="Show the fret list, guitar setup and your pace" onclick="document.body.classList.toggle('side-open')">🎸 Frets &amp; setup</button>
+  <div class="grp" id="sing-grp">
+    <button id="sing-btn" type="button" title="Singing corrector: sing into the microphone and hear yourself in tune in your headphones, in the key you set. Nothing is recorded.">🎙 Singing corrector</button><span id="sing-chip" class="chip">off</span>
+    <div id="sing-panel" class="hidden">
+      <div class="row"><b>🎙 Singing corrector</b><button id="sing-toggle" type="button" class="primary" style="margin-left:auto">Turn on</button></div>
+      <div class="warn">🎧 <b>Wired headphones only.</b> On speakers the microphone hears your voice and howls, so StrumAlong stays quiet until headphones are in. Bluetooth works but adds a delay you will hear.</div>
+      <button id="sing-speakers" type="button" class="hidden">Play on the speakers anyway (may howl)</button>
+      <div>You set the key; StrumAlong never changes it by itself. Change it with <b>▲ ▼</b> on screen, the <b>[ ]</b> keys, <b>Page Up / Page Down</b>, a foot pedal, or a thumbs up / down.</div>
+      <div class="row">Strength <input id="sing-str" type="range" min="0" max="100" step="1"> <span id="sing-str-val" style="min-width:74px"></span></div>
+      <div class="row">Voice volume <input id="sing-vol" type="range" min="0" max="2" step="0.05"></div>
+      <div class="row">Foot pedal <button id="sing-learn" type="button">Learn my pedal</button></div>
+      <div id="sing-pedal-keys" style="margin-top:-6px"></div>
+      <label class="row"><input type="checkbox" id="sing-gest"> 👍 / 👎 with the camera (off by default; the picture stays on this computer)</label>
+      <div id="sing-gest-msg"></div>
+      <div id="sing-delay"></div>
+      <div style="font-size:12px">Nothing is recorded or saved: your voice only goes to your headphones.</div>
+    </div>
+  </div>
   <div class="grp" id="settings-grp">
     <button id="settings-btn" title="Practice settings">⚙ Settings</button>
     <div id="settings-panel" class="hidden">
@@ -238,6 +280,16 @@
       <div id="next-card">
         <div class="cap">Next</div>
         <div id="next-chord"><span id="next-dot"></span><span id="next-name"></span></div>
+      </div>
+      <div id="sing-card" class="hidden">
+        <div class="cap">🎙 Sing in</div>
+        <div class="top">
+          <div><div id="sing-key"></div><div id="sing-rel"></div></div>
+          <video id="sing-cam" class="hidden" muted playsinline></video>
+          <div class="btns"><button id="sing-up" type="button" title="Key up (] or Page Up)">▲</button><button id="sing-down" type="button" title="Key down ([ or Page Down)">▼</button></div>
+        </div>
+        <div id="sing-hint"></div>
+        <div id="sing-you"></div>
       </div>
     </div>
 
@@ -295,7 +347,7 @@
 <div id="drop" class="hidden">Drop a chord sheet, ChordPro, lyrics or song file</div>
 <script>
   // Always load the newest code (otherwise Chrome may reuse a stale cached copy).
-  for (const f of ['app.js', 'importer.js', 'sheet.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <!-- Anonymous visit count (GoatCounter: no cookies, nothing personal). Not counted when run from your own computer. -->
 <script data-goatcounter="https://strumalong.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
