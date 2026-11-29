@@ -116,6 +116,40 @@
   #msg { position:fixed; left:50%; top:42%; transform:translate(-50%,-50%); font-size:110px; font-weight:800; color:#fff; text-shadow:0 4px 30px #000; pointer-events:none; }
   #drop { position:fixed; inset:0; background:rgba(47,111,224,.25); border:4px dashed #5ac8f0; display:flex; align-items:center; justify-content:center; font-size:32px; font-weight:700; }
   .kbd { font-size:12px; color:var(--dim); }
+
+  /* Rock Out layout: chord bar on top, video and words side by side, chord strip below, frets in a drawer */
+  #lyr-prev, #lyr-next2, .rock-only { display:none; }
+  body.rock .rock-only { display:inline-block; }
+  body.rock #lyr-prev, body.rock #lyr-next2 { display:flex; }
+  body.rock main { grid-template-columns:minmax(0,1fr); padding-top:12px; }
+  body.rock main > section { display:grid; grid-template-columns:minmax(0,56fr) minmax(0,44fr); grid-template-areas:"now now" "yt lyr" "lane lane"; gap:12px; align-content:start; }
+  body.rock #now-row { grid-area:now; }
+  body.rock #yt-panel { grid-area:yt; }
+  body.rock #lyrics { grid-area:lyr; margin-top:0; overflow:hidden; }
+  body.rock #lane-wrap { grid-area:lane; margin-top:0; }
+  body.rock #now-card { min-height:0; padding:8px 18px; gap:16px; }
+  body.rock #now-fret { width:56px; height:56px; border-radius:12px; }
+  body.rock #now-fret .n { font-size:28px; }
+  body.rock #now-fret .l { font-size:10px; }
+  body.rock #now-chord { font-size:46px; }
+  body.rock #now-sub { font-size:14px; margin-top:2px; }
+  body.rock #next-card { width:160px; padding:8px 16px; }
+  body.rock #next-chord { font-size:30px; margin-top:2px; }
+  body.rock #yt-box { max-width:none; width:min(100%, max(320px, calc((100vh - 470px) * 16 / 9))); }
+  body.rock #yt-note { font-size:11px; line-height:1.4; }
+  body.rock canvas#lane { height:100px; }
+  body.rock .yt-about { display:none; }
+  body.rock #yt-panel { padding:8px; }
+  body.rock #lane-wrap { padding:6px !important; }
+  body.rock .lyr-line { flex-wrap:wrap; margin:2px 0 8px; }
+  body.rock .lyr-bar .w { font-size:23px; min-height:30px; }
+  body.rock .lyr-line.next .w, body.rock #lyr-prev .w, body.rock #lyr-next2 .w { font-size:17px; min-height:22px; }
+  body.rock #lyr-prev { opacity:.3; }
+  body.rock #lyr-next2 { opacity:.28; }
+  body.rock main > aside { position:fixed; top:0; right:0; bottom:0; width:350px; z-index:60; overflow:auto; border-radius:12px 0 0 12px;
+    transform:translateX(105%); transition:transform .2s; box-shadow:-12px 0 32px #000a; }
+  body.rock.side-open main > aside { transform:none; }
+  #side-close { float:right; padding:2px 9px; }
 </style>
 </head>
 <body>
@@ -161,6 +195,7 @@
   <div class="grp"><button id="lights-btn" title="Connect to the guitar over Bluetooth: lights, notes and setup. Click again to reset the guitar's chords and disconnect.">💡 Connect</button><span id="guitar" class="chip">not connected</span></div>
   <div class="grp"><button id="mic-btn" title="EXPERIMENTAL · Any instrument: play a real guitar, keyboard, ukulele… StrumAlong listens through the microphone and hears the chords you play, so Follow me, Fixed tempo and Free play work without the AeroBand. Nothing is recorded. Click again to turn it off. Tip: headphones, so it hears only you.">🎤 Any instrument</button><span id="mic-chip" class="chip">experimental</span></div>
   <!-- Settings -->
+  <button id="side-btn" class="rock-only" type="button" title="Show the fret list, guitar setup and your pace" onclick="document.body.classList.toggle('side-open')">🎸 Frets &amp; setup</button>
   <div class="grp" id="settings-grp">
     <button id="settings-btn" title="Practice settings">⚙ Settings</button>
     <div id="settings-panel" class="hidden">
@@ -208,7 +243,7 @@
 
     <div id="yt-panel" class="panel hidden">
       <div id="yt-box"><div id="yt"></div></div>
-      <div id="yt-note"><b>🎸 Rock Out</b> · plays along with the artist's official video on YouTube · use ▶ Listen or Fixed tempo · the Tempo slider slows it down<br><span style="display:inline-block;margin:6px 0 2px"><button id="sheet-btn" type="button">📋 Add a chord sheet (for the words)</button> <span id="sheet-status"></span></span><br>Uses YouTube's player: by playing you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> · <a href="https://github.com/strumalong9779/StrumAlong/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></div>
+      <div id="yt-note"><span class="yt-about"><b>🎸 Rock Out</b> · plays along with the artist's official video on YouTube · use ▶ Listen or Fixed tempo · the Tempo slider slows it down<br></span><span style="display:inline-block;margin:6px 0 2px"><button id="sheet-btn" type="button">📋 Add a chord sheet (for the words)</button> <span id="sheet-status"></span></span><br>Uses YouTube's player: by playing you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> · <a href="https://github.com/strumalong9779/StrumAlong/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></div>
     </div>
 
     <div id="lane-wrap" class="panel" style="padding:10px">
@@ -217,13 +252,16 @@
 
     <div id="lyrics" class="panel">
       <h2>Words <span id="verse-name"></span></h2>
+      <div id="lyr-prev" class="lyr-line"></div>
       <div id="lyr-cur" class="lyr-line cur"></div>
       <div id="lyr-next" class="lyr-line next"></div>
+      <div id="lyr-next2" class="lyr-line"></div>
       <div id="song-credit"></div>
     </div>
   </section>
 
   <aside class="panel">
+    <button id="side-close" class="rock-only" type="button" title="Close" onclick="document.body.classList.remove('side-open')">✕</button>
     <h2>Easy Chord frets</h2>
     <div id="neck"></div>
     <div id="sound-status"></div>

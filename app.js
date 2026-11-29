@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.13.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.13.1';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -78,6 +78,9 @@ const S = {
 function chordFret(chord) {
   const ec = S.song?.easyChord || {};
   for (const [fret, c] of Object.entries(ec)) if (c === chord) return +fret;
+  // same chord spelled another way (A# = Bb)
+  const n = chord && typeof normChord === 'function' ? normChord(chord) : null;
+  if (n) for (const [fret, c] of Object.entries(ec)) if (normChord(c) === n) return +fret;
   return null;
 }
 function chordColor(chord) { const f = chordFret(chord); return f ? FRET_COLORS[f] : '#777'; }
@@ -983,6 +986,14 @@ function renderLyrics(slot) {
   if (nl >= lines) { nl = 0; nv = S.slots.find(s => s.verse > slot.verse)?.verse ?? -1; }
   $('lyr-next').innerHTML = nv >= 0 ? lineHTML(lineCells(nv, nl), -1) : '';
   $('verse-name').textContent = '· ' + S.song.verses[slot.verse].name;
+  // Rock Out layout: the line before and the line after next (hidden in the other modes)
+  if (!document.body.classList.contains('rock')) { $('lyr-prev').innerHTML = $('lyr-next2').innerHTML = ''; return; }
+  let pv = slot.verse, pl = slot.line - 1;
+  if (pl < 0) { pl = lines - 1; pv = [...S.slots].reverse().find(s => s.verse < slot.verse)?.verse ?? -1; }
+  $('lyr-prev').innerHTML = pv >= 0 ? lineHTML(lineCells(pv, pl), -1) : '';
+  let v2 = nv, l2 = nl + 1;
+  if (v2 >= 0 && l2 >= lines) { l2 = 0; v2 = S.slots.find(s => s.verse > nv)?.verse ?? -1; }
+  $('lyr-next2').innerHTML = v2 >= 0 ? lineHTML(lineCells(v2, l2), -1) : '';
 }
 
 function renderSound() {
@@ -1137,7 +1148,7 @@ function renderFree() {
     renderStrings();
     const recent = (S.freeLog || []).slice(-12);
     $('lyr-cur').innerHTML = recent.map(e => `<div class="lyr-bar" style="border-left-color:#d9d4c7"><div class="c">${e.chord || '—'}</div></div>`).join('');
-    $('lyr-next').innerHTML = ''; $('verse-name').textContent = '· natural — what you played';
+    $('lyr-next').innerHTML = $('lyr-prev').innerHTML = $('lyr-next2').innerHTML = ''; $('verse-name').textContent = '· natural — what you played';
     return;
   }
   $('now-fret').querySelector('.l').textContent = 'fret';
@@ -1149,7 +1160,7 @@ function renderFree() {
   renderNeck(c);
   const recent = (S.freeLog || []).slice(-12);
   $('lyr-cur').innerHTML = recent.map(e => `<div class="lyr-bar" style="border-left-color:${chordColor(e.chord)}"><div class="c"><i style="background:${chordColor(e.chord)}"></i>${e.chord}</div></div>`).join('');
-  $('lyr-next').innerHTML = '';
+  $('lyr-next').innerHTML = $('lyr-prev').innerHTML = $('lyr-next2').innerHTML = '';
   $('verse-name').textContent = '· free play — your last chords';
 }
 function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -1171,6 +1182,8 @@ function ytLoadApi() {
 }
 async function ytShow() {
   $('yt-panel').classList.toggle('hidden', !ytSong());
+  document.body.classList.toggle('rock', !!ytSong());   // Rock Out layout: video and words side by side
+  if (!ytSong()) document.body.classList.remove('side-open');
   if (!ytSong()) { if (YTV.player && YTV.ready) YTV.player.pauseVideo(); return; }
   const id = S.song.youtube.id;
   await ytLoadApi();

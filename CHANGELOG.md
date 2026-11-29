@@ -3,6 +3,10 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.13.1 — November 2026
+- **Rock Out fits on one screen.** For Rock Out songs only: a slim chord bar on top, the video and the words side by side (the line before, the current line big, and the next two), and the chord strip full width below. The fret list, guitar setup and your pace move into a drawer: **🎸 Frets & setup** at the top opens it. The other songs look exactly as before.
+- Fix: a chord sheet's B♭, E♭ and A♭ no longer come out as A#, D# and G# ("Not on any fret: A#"). The frets also match a chord spelled either way.
+
 ## 1.13.0 — November 2026
 - **📋 Words for Rock Out songs.** Under the video, **Add a chord sheet** and paste one you have (chords above the words, or ChordPro). StrumAlong lines the sheet's chords up, in order, with the chords the Listener heard in the record, so the words land in time and show under the chords. Where the sheet and the Listener disagree, the sheet's chords win; where the sheet has nothing (an intro, a solo), the record's chords stay. A sheet written in another key is moved to match the record automatically.
 - Your version is a separate entry in the song menu, **“<title> (with my sheet)”**; the original song is never changed. Change the sheet and it is lined up again; remove it (or delete it in ✏️ Manage songs) and the original is still there. The timing never changes. The sheet stays in this browser (localStorage); it is never uploaded and never written into a song file.

@@ -49,7 +49,8 @@ function parseName(name) {
   const c = name && parseChord(String(name).split('/')[0]);
   return c ? { root: ((c.root % 12) + 12) % 12, quality: c.quality } : null;
 }
-const nameOf = c => SHARPN[((c.root % 12) + 12) % 12] + c.quality;
+const SPELL = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];   // the usual spellings on chord sheets
+const nameOf = c => SPELL[((c.root % 12) + 12) % 12] + c.quality;
 
 // ---- line the events up with the song's chord runs (one pass per transposition) ----
 const GAP_EVENT = 1.0, GAP_RUN = 0.6, STAY = 0.3;
