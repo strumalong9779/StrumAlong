@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.14.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.14.1';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -1808,7 +1808,16 @@ $('mg-done').onclick = () => $('manage-dlg').close();
 $('mg-add').onclick = () => { $('manage-dlg').close(); $('add-song-file').click(); };
 $('manage-dlg').addEventListener('close', () => { fillSongPicker(); renderAll(); });
 // ⚙ Settings panel
-$('settings-btn').onclick = e => { e.stopPropagation(); $('settings-panel').classList.toggle('hidden'); };
+// a drop-down panel that would hang off the edge of the window slides back onto the screen
+function keepOnScreen(panel) {
+  if (!panel || panel.classList.contains('hidden')) return;
+  panel.style.transform = '';
+  const r = panel.getBoundingClientRect(), m = 8;
+  const dx = r.left < m ? m - r.left : r.right > innerWidth - m ? innerWidth - m - r.right : 0;
+  if (dx) panel.style.transform = `translateX(${Math.round(dx)}px)`;
+}
+window.addEventListener('resize', () => ['settings-panel', 'sing-panel'].forEach(id => keepOnScreen($(id))));
+$('settings-btn').onclick = e => { e.stopPropagation(); $('settings-panel').classList.toggle('hidden'); keepOnScreen($('settings-panel')); };
 document.addEventListener('click', e => { if (!$('settings-grp').contains(e.target)) $('settings-panel').classList.add('hidden'); });
 
 // ---------- UI wiring ----------

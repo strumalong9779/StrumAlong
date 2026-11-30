@@ -204,7 +204,7 @@ async function singGestures(on) {
 
 function initSinger() {
   if (!$('sing-btn')) return;
-  $('sing-btn').onclick = e => { e.stopPropagation(); $('sing-panel').classList.toggle('hidden'); };
+  $('sing-btn').onclick = e => { e.stopPropagation(); $('sing-panel').classList.toggle('hidden'); if (typeof keepOnScreen === 'function') keepOnScreen($('sing-panel')); };
   document.addEventListener('click', e => { const p = $('sing-panel'); if (!p.classList.contains('hidden') && !p.contains(e.target) && e.target !== $('sing-btn')) p.classList.add('hidden'); });
   $('sing-toggle').onclick = () => SING.on ? singStop() : singStart();
   $('sing-str').value = SING.strength; $('sing-str').oninput = e => { SING.strength = +e.target.value; store.set('singStrength', SING.strength); singSend(); singRender(); };

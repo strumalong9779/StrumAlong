@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.14.1 — November 2026
+- Fix: the ⚙ Settings and 🎙 Singing corrector panels no longer hang off the edge of the window when the top bar wraps onto two rows.
+
 ## 1.14.0 — November 2026
 - **🎙 Singing corrector (experimental).** Sing into the microphone and hear yourself in your headphones, moved onto the notes of the key you set. Finds your pitch with YIN (de Cheveigné and Kawahara, 2002) and moves it with pitch-synchronous overlap-add (Moulines and Charpentier, 1990); about 30 ms of delay in StrumAlong plus your computer's own.
 - **You set the key; it never changes by itself.** The card shows the key the song's chords suggest (**Use it**), and a heads-up before the song changes key (“Coming up: F major · ▲ 3”). Change key with ▲▼, `[` `]`, Page Up / Page Down, a USB foot pedal (**Learn my pedal**), or a 👍 / 👎 to the camera (MediaPipe Gesture Recognizer; off by default, the picture stays on your computer). Each song remembers the key you picked.
