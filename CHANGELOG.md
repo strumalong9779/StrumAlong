@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.15.0 — November 2026
+- **🎹 Keyboard view** (⚙ Settings → 🎹 Keyboard view, off by default). A two-octave keyboard next to the chord cards: the keys for the chord to play now are filled in the chord's colour (right hand: the chord's three notes; left hand: its root, or the bass note of a slash chord like Bb/D), and the next chord's keys are marked with dots. The note names are written above it. Works in every mode and in the Rock Out layout. Your choice is remembered.
+
 ## 1.14.1 — November 2026
 - Fix: the ⚙ Settings and 🎙 Singing corrector panels no longer hang off the edge of the window when the top bar wraps onto two rows.
 

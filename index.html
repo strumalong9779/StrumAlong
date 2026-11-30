@@ -151,6 +151,16 @@
   body.rock.side-open main > aside { transform:none; }
   #side-close { float:right; padding:2px 9px; }
 
+  /* 🎹 Keyboard view */
+  #kbd-card { flex:0 0 auto; width:360px; border-radius:14px; background:#22262d; padding:8px 12px; display:flex; flex-direction:column; gap:4px; }
+  #kbd-card.hidden { display:none; }
+  #kbd-svg svg { display:block; width:100%; height:auto; max-height:96px; }
+  #kbd-label, #kbd-next { font-size:13px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #kbd-label b { color:var(--fg); }
+  body.rock #kbd-card { width:400px; padding:5px 10px; gap:2px; }
+  body.rock #kbd-svg svg { max-height:70px; }
+  body.rock #kbd-next { display:none; }
+
   /* 🎙 Singing corrector */
   #sing-btn.on { background:#3a2d1d; border-color:#f2a65a; color:#f2c48a; }
   #sing-panel { position:absolute; right:0; top:calc(100% + 10px); z-index:55; background:var(--panel); border:1px solid #3a404b;
@@ -242,6 +252,9 @@
     <button id="settings-btn" title="Practice settings">⚙ Settings</button>
     <div id="settings-panel" class="hidden">
       <h2>Practice settings</h2>
+      <label class="ctl" title="Show a keyboard with the keys for the chord to play now (filled) and the next chord (dots). For keyboard and piano players.">🎹 Keyboard view
+        <input type="checkbox" id="kbd-on">
+      </label>
       <label class="ctl" title="Which chords go on the guitar's 7 frets: just this song's chords (frets 1–4 or so), or all 7 chords of the song's key like AeroBand's own layout">Fret layout
         <select id="fret-layout"><option value="song">Song chords</option><option value="key">Full key (7)</option></select>
       </label>
@@ -280,6 +293,11 @@
       <div id="next-card">
         <div class="cap">Next</div>
         <div id="next-chord"><span id="next-dot"></span><span id="next-name"></span></div>
+      </div>
+      <div id="kbd-card" class="hidden">
+        <div id="kbd-label"></div>
+        <div id="kbd-svg"></div>
+        <div id="kbd-next"></div>
       </div>
       <div id="sing-card" class="hidden">
         <div class="cap">🎙 Sing in</div>
@@ -347,7 +365,7 @@
 <div id="drop" class="hidden">Drop a chord sheet, ChordPro, lyrics or song file</div>
 <script>
   // Always load the newest code (otherwise Chrome may reuse a stale cached copy).
-  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <!-- Anonymous visit count (GoatCounter: no cookies, nothing personal). Not counted when run from your own computer. -->
 <script data-goatcounter="https://strumalong.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
