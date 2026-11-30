@@ -22,8 +22,8 @@ function kbdChord(name) {
 function kbdSVG(now, next) {
   const W = 22, H = 78, BW = 14, BH = 48, col = now ? chordColor(now.name) : '#777', ncol = next ? chordColor(next.name) : '#777';
   const on = new Map(), dot = new Map();
-  if (now) { on.set(now.bass, 'L'); now.pcs.forEach(pc => on.set(12 + pc, 'R')); }
-  if (next) { dot.set(next.bass, 1); next.pcs.forEach(pc => dot.set(12 + pc, 1)); }
+  if (now) { on.set(now.bass, 'L'); if (!KL.easy) now.pcs.forEach(pc => on.set(12 + pc, 'R')); }
+  if (next) { dot.set(next.bass, 1); if (!KL.easy) next.pcs.forEach(pc => dot.set(12 + pc, 1)); }
   let white = '', black = '';
   const xOf = k => { const o = Math.floor(k / 12), pc = k % 12; return KBD_WHITE.includes(pc) ? (o * 7 + KBD_WHITE.indexOf(pc)) * W : (o * 7 + KBD_BLACK[pc]) * W + W - BW / 2; };
   for (let k = 0; k < 24; k++) {
@@ -41,7 +41,32 @@ function kbdSVG(now, next) {
 // ---- 💡 light the keys on a USB keyboard with lighted keys (Casio "MIDI IN Navigate") ----
 // The keyboard lights the keys of notes it receives on its navigate channels (Casio's are 4 for the
 // right hand and 3 for the left). Set the keyboard's MIDI IN Navigate to "BothHand Off" so it only lights them.
-const KL = { on: store.get('kbdLights', false), rch: store.get('kbdRch', 4), lch: store.get('kbdLch', 3), out: null, lit: [], access: null };
+const KL = { on: store.get('kbdLights', false), rch: store.get('kbdRch', 4), lch: store.get('kbdLch', 3), out: null, lit: [], access: null,
+  easy: store.get('kbdEasy', false), tone: store.get('kbdEasyTone', 18), held: new Map() };
+// 1-key chords: you press the chord's root (the one lit key, in the left-hand octave) and the keyboard
+// itself plays the whole chord, for as long as you hold the key. Played on its own MIDI channel.
+const KL_PLAY_CH = 6;
+const KL_TONES = [[18, 'Rock organ'], [16, 'Organ'], [0, 'Piano'], [4, 'Electric piano'], [48, 'Strings'], [25, 'Steel guitar']];
+function klSetTone() {
+  if (!KL.out) return;
+  try { KL.out.send([0xB0 | (KL_PLAY_CH - 1), 0, 0]); KL.out.send([0xB0 | (KL_PLAY_CH - 1), 32, 0]); KL.out.send([0xC0 | (KL_PLAY_CH - 1), KL.tone]); KL.out.send([0xB0 | (KL_PLAY_CH - 1), 7, 110]); } catch {}
+}
+function klEasyKey(note, vel, on) {
+  if (!KL.out) return;
+  if (!on) {   // let go: the chord stops
+    const ns = KL.held.get(note); if (!ns) return;
+    KL.held.delete(note);
+    for (const n of ns) { try { KL.out.send([0x80 | (KL_PLAY_CH - 1), n, 0]); } catch {} }
+    return;
+  }
+  const now = kbdChord(KBD.nowName); if (!now) return;
+  if (note % 12 !== now.bass % 12 || note >= 60) return;    // only the lit root key (below middle C) makes the chord
+  const ns = now.pcs.map(pc => 60 + pc);                    // the chord from middle C up; your own key is the bass
+  KL.held.set(note, ns);
+  for (const n of ns) { try { KL.out.send([0x90 | (KL_PLAY_CH - 1), n, Math.max(40, vel)]); } catch {} }
+  const t = performance.now();
+  ns.forEach(n => setTimeout(() => onNote(n, vel, t), 0));   // StrumAlong hears the whole chord, so it scores it
+}
 function klPick() {
   if (!KL.access) return null;
   const outs = [...KL.access.outputs.values()].filter(o => o.state !== 'disconnected');
@@ -65,6 +90,7 @@ function klShow(now) {
   if (!KL.on || !KL.out || !now) return;
   const send = (ch, n) => { try { KL.out.send([0x90 | (ch - 1), n, 64]); KL.lit.push([ch, n]); } catch {} };
   send(KL.lch, 48 + now.bass);                         // left hand: the root, in the octave below middle C
+  if (KL.easy) return;                                  // 1-key chords: only the root lights
   now.pcs.forEach(pc => send(KL.rch, 60 + pc));         // right hand: the chord, from middle C up
 }
 // The keyboard turns a key's light off once that key is played, so the lights are sent again
@@ -74,9 +100,10 @@ function klRelight() {
   for (const [ch, n] of KL.lit) { try { KL.out.send([0x90 | (ch - 1), n, 64]); } catch {} }
 }
 // notes the keyboard might echo back on the light channels are not your playing
-function klEcho(ch) {
-  if (!KL.on) return false;
-  if (ch === KL.rch - 1 || ch === KL.lch - 1) return true;
+function klEcho(ch, d) {
+  if (!KL.on && !KL.easy) return false;
+  if (ch === KL.rch - 1 || ch === KL.lch - 1 || ch === KL_PLAY_CH - 1) return true;
+  if (KL.easy && d) { const st = d[0] & 0xf0; if (st === 0x90 && d[2] > 0) klEasyKey(d[1], d[2], true); else if (st === 0x80 || st === 0x90) klEasyKey(d[1], 0, false); }
   clearTimeout(KL.relightT); KL.relightT = setTimeout(klRelight, 350);   // you played: light the chord again once you let go
   return false;
 }
@@ -102,7 +129,9 @@ function kbdRender(force) {
   if (chordChanged) klShow(now);
   if (!KBD.on) return;
   $('kbd-svg').innerHTML = kbdSVG(now, next);
-  $('kbd-label').innerHTML = now
+  $('kbd-label').innerHTML = now && KL.easy
+    ? `<b style="color:${chordColor(now.name)}">${now.name}</b> &nbsp;1-key chord: press <b>${now.bassName}</b> (L)`
+    : now
     ? `<b style="color:${chordColor(now.name)}">${now.name}</b> &nbsp;right hand <b>${now.notes.join(' · ')}</b> &nbsp;left hand <b>${now.bassName}</b>`
     : 'Keys for the chord show here';
   $('kbd-next').innerHTML = next && next.name !== now?.name ? `next <b style="color:${chordColor(next.name)}">${next.name}</b>: ${next.notes.join(' · ')} (dots)` : '';
@@ -118,7 +147,12 @@ function initKeys() {
   lb.onchange = async e => { KL.on = e.target.checked; store.set('kbdLights', KL.on); if (KL.on) await klConnect(); else klOff(); klStatus(); kbdRender(true); };
   rc.onchange = e => { klOff(); KL.rch = +e.target.value; store.set('kbdRch', KL.rch); kbdRender(true); };
   lc.onchange = e => { klOff(); KL.lch = +e.target.value; store.set('kbdLch', KL.lch); kbdRender(true); };
-  if (KL.on) klConnect().then(() => kbdRender(true));
+  const eb = $('kl-easy'), et = $('kl-tone');
+  KL_TONES.forEach(([p, n]) => et.add(new Option(n, p)));
+  eb.checked = KL.easy; et.value = KL.tone;
+  eb.onchange = async e => { KL.easy = e.target.checked; store.set('kbdEasy', KL.easy); if (KL.easy && !KL.out) await klConnect(); klSetTone(); kbdRender(true); };
+  et.onchange = e => { KL.tone = +e.target.value; store.set('kbdEasyTone', KL.tone); klSetTone(); };
+  if (KL.on || KL.easy) klConnect().then(() => { klSetTone(); kbdRender(true); });
   kbdRender(true);
   setInterval(kbdRender, 80);
 }
