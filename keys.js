@@ -67,8 +67,19 @@ function klShow(now) {
   send(KL.lch, 48 + now.bass);                         // left hand: the root, in the octave below middle C
   now.pcs.forEach(pc => send(KL.rch, 60 + pc));         // right hand: the chord, from middle C up
 }
+// The keyboard turns a key's light off once that key is played, so the lights are sent again
+// a moment after you let go, and blink back on at every new block (like the AeroBand's frets).
+function klRelight() {
+  if (!KL.on || !KL.out || !KL.lit.length) return;
+  for (const [ch, n] of KL.lit) { try { KL.out.send([0x90 | (ch - 1), n, 64]); } catch {} }
+}
 // notes the keyboard might echo back on the light channels are not your playing
-function klEcho(ch) { return KL.on && (ch === KL.rch - 1 || ch === KL.lch - 1); }
+function klEcho(ch) {
+  if (!KL.on) return false;
+  if (ch === KL.rch - 1 || ch === KL.lch - 1) return true;
+  clearTimeout(KL.relightT); KL.relightT = setTimeout(klRelight, 350);   // you played: light the chord again once you let go
+  return false;
+}
 function klStatus() {
   const el = $('kl-status'); if (!el) return;
   el.textContent = !KL.on ? '' : KL.err ? KL.err : KL.out ? `lighting keys on ${KL.out.name}` : 'plug in a keyboard with lighted keys (USB)';
@@ -81,6 +92,9 @@ function kbdRender(force) {
   if (!KBD.on && !KL.on) return;
   const nowName = ($('now-chord')?.textContent || '').trim();
   const nextName = ($('next-name')?.textContent || '').trim();
+  const idx = typeof currentIndex === 'function' && S.slots?.length ? currentIndex() : -1;
+  const newBlock = idx !== KBD.idx; KBD.idx = idx;
+  if (newBlock && !force && nowName === KBD.nowName && KL.on) { klShow(kbdChord(nowName)); }   // same chord, next block: blink it back on
   if (!force && nowName === KBD.nowName && nextName === KBD.nextName) return;
   const chordChanged = force || nowName !== KBD.nowName;
   KBD.nowName = nowName; KBD.nextName = nextName;

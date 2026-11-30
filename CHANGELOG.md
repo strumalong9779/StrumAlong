@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.16.1 — November 2026
+- Fix: the keyboard's key lights now come back for every block (a short blink marks each new one) and right after you play, instead of only when the chord changes. The Casio turns a key's light off once it has been played.
+
 ## 1.16.0 — November 2026
 - **💡 Light the keyboard's keys.** With a lighted-key keyboard on USB (such as a Casio LK-S250), tick **💡 Light the keyboard's keys** in ⚙ Settings: the keys of the chord to play now light up on the keyboard itself (right hand: the chord from middle C up; left hand: its root, the octave below). Uses the keyboard's *MIDI IN Navigate* channels (Casio: right 4, left 3, changeable); on the Casio set FUNCTION → **MIDIInNavigate → BothHand Off** so the keys only light. Notes the keyboard echoes on those channels are ignored, so they can't count as your playing.
 
