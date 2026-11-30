@@ -38,15 +38,55 @@ function kbdSVG(now, next) {
   return `<svg viewBox="0 0 ${14 * W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Keyboard: keys for the current chord">${white}${black}</svg>`;
 }
 
+// ---- 💡 light the keys on a USB keyboard with lighted keys (Casio "MIDI IN Navigate") ----
+// The keyboard lights the keys of notes it receives on its navigate channels (Casio's are 4 for the
+// right hand and 3 for the left). Set the keyboard's MIDI IN Navigate to "BothHand Off" so it only lights them.
+const KL = { on: store.get('kbdLights', false), rch: store.get('kbdRch', 4), lch: store.get('kbdLch', 3), out: null, lit: [], access: null };
+function klPick() {
+  if (!KL.access) return null;
+  const outs = [...KL.access.outputs.values()].filter(o => o.state !== 'disconnected');
+  KL.out = outs.find(o => /casio/i.test(o.name)) || outs.find(o => !/iac|through|network/i.test(o.name)) || null;
+  klStatus(); return KL.out;
+}
+async function klConnect() {
+  if (!navigator.requestMIDIAccess) { KL.err = 'needs Chrome'; klStatus(); return; }
+  try {
+    KL.access ||= await navigator.requestMIDIAccess({ sysex: false });
+    KL.access.addEventListener('statechange', () => { const had = KL.out; klPick(); if (KL.out && KL.out !== had) { KL.lit = []; klShow(kbdChord(KBD.nowName)); } });
+    KL.err = null; klPick();
+  } catch (e) { KL.err = 'MIDI blocked: allow MIDI devices for this site in Chrome'; klStatus(); }
+}
+function klOff() {
+  if (KL.out) for (const [ch, n] of KL.lit) { try { KL.out.send([0x80 | (ch - 1), n, 0]); } catch {} }
+  KL.lit = [];
+}
+function klShow(now) {
+  klOff();
+  if (!KL.on || !KL.out || !now) return;
+  const send = (ch, n) => { try { KL.out.send([0x90 | (ch - 1), n, 64]); KL.lit.push([ch, n]); } catch {} };
+  send(KL.lch, 48 + now.bass);                         // left hand: the root, in the octave below middle C
+  now.pcs.forEach(pc => send(KL.rch, 60 + pc));         // right hand: the chord, from middle C up
+}
+// notes the keyboard might echo back on the light channels are not your playing
+function klEcho(ch) { return KL.on && (ch === KL.rch - 1 || ch === KL.lch - 1); }
+function klStatus() {
+  const el = $('kl-status'); if (!el) return;
+  el.textContent = !KL.on ? '' : KL.err ? KL.err : KL.out ? `lighting keys on ${KL.out.name}` : 'plug in a keyboard with lighted keys (USB)';
+}
+window.addEventListener('pagehide', klOff);
+
 function kbdRender(force) {
   const card = $('kbd-card'); if (!card) return;
   card.classList.toggle('hidden', !KBD.on);
-  if (!KBD.on) return;
+  if (!KBD.on && !KL.on) return;
   const nowName = ($('now-chord')?.textContent || '').trim();
   const nextName = ($('next-name')?.textContent || '').trim();
   if (!force && nowName === KBD.nowName && nextName === KBD.nextName) return;
+  const chordChanged = force || nowName !== KBD.nowName;
   KBD.nowName = nowName; KBD.nextName = nextName;
   const now = kbdChord(nowName), next = kbdChord(nextName);
+  if (chordChanged) klShow(now);
+  if (!KBD.on) return;
   $('kbd-svg').innerHTML = kbdSVG(now, next);
   $('kbd-label').innerHTML = now
     ? `<b style="color:${chordColor(now.name)}">${now.name}</b> &nbsp;right hand <b>${now.notes.join(' · ')}</b> &nbsp;left hand <b>${now.bassName}</b>`
@@ -58,6 +98,13 @@ function initKeys() {
   const box = $('kbd-on'); if (!box) return;
   box.checked = KBD.on;
   box.onchange = e => { KBD.on = e.target.checked; store.set('kbdView', KBD.on); kbdRender(true); };
+  const lb = $('kl-on'), rc = $('kl-rch'), lc = $('kl-lch');
+  for (let c = 1; c <= 16; c++) { rc.add(new Option(c, c)); lc.add(new Option(c, c)); }
+  lb.checked = KL.on; rc.value = KL.rch; lc.value = KL.lch;
+  lb.onchange = async e => { KL.on = e.target.checked; store.set('kbdLights', KL.on); if (KL.on) await klConnect(); else klOff(); klStatus(); kbdRender(true); };
+  rc.onchange = e => { klOff(); KL.rch = +e.target.value; store.set('kbdRch', KL.rch); kbdRender(true); };
+  lc.onchange = e => { klOff(); KL.lch = +e.target.value; store.set('kbdLch', KL.lch); kbdRender(true); };
+  if (KL.on) klConnect().then(() => kbdRender(true));
   kbdRender(true);
   setInterval(kbdRender, 80);
 }

@@ -255,6 +255,13 @@
       <label class="ctl" title="Show a keyboard with the keys for the chord to play now (filled) and the next chord (dots). For keyboard and piano players.">🎹 Keyboard view
         <input type="checkbox" id="kbd-on">
       </label>
+      <label class="ctl" title="A USB keyboard with lighted keys (such as a Casio LK series) lights the chord's keys. On the Casio set FUNCTION → MIDIInNavigate to BothHand Off.">💡 Light the keyboard's keys
+        <input type="checkbox" id="kl-on">
+      </label>
+      <label class="ctl" title="The keyboard's MIDI IN Navigate channels (Casio: right 4, left 3)">Light channels
+        <span>R <select id="kl-rch"></select> L <select id="kl-lch"></select></span>
+      </label>
+      <div id="kl-status" style="font-size:12px;color:var(--dim);margin-top:-6px"></div>
       <label class="ctl" title="Which chords go on the guitar's 7 frets: just this song's chords (frets 1–4 or so), or all 7 chords of the song's key like AeroBand's own layout">Fret layout
         <select id="fret-layout"><option value="song">Song chords</option><option value="key">Full key (7)</option></select>
       </label>

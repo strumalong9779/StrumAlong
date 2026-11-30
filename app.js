@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.15.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.16.0';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -1561,6 +1561,7 @@ async function connectMIDI() {
       const ins = [...midi.inputs.values()];
       ins.forEach(i => { i.onmidimessage = e => {
         const d = e.data, st = d[0] & 0xf0;
+        if (typeof klEcho === 'function' && klEcho(d[0] & 0x0f)) return;   // the keyboard's own key-light notes
         if (st === 0x90 && d[2] > 0) { L.lastUsbNote = performance.now(); onNote(d[1], d[2], e.timeStamp, d[0] & 0x0f); }
       }; });
       S.usbNames = ins.map(i => i.name);

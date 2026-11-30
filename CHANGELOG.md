@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.16.0 — November 2026
+- **💡 Light the keyboard's keys.** With a lighted-key keyboard on USB (such as a Casio LK-S250), tick **💡 Light the keyboard's keys** in ⚙ Settings: the keys of the chord to play now light up on the keyboard itself (right hand: the chord from middle C up; left hand: its root, the octave below). Uses the keyboard's *MIDI IN Navigate* channels (Casio: right 4, left 3, changeable); on the Casio set FUNCTION → **MIDIInNavigate → BothHand Off** so the keys only light. Notes the keyboard echoes on those channels are ignored, so they can't count as your playing.
+
 ## 1.15.0 — November 2026
 - **🎹 Keyboard view** (⚙ Settings → 🎹 Keyboard view, off by default). A two-octave keyboard next to the chord cards: the keys for the chord to play now are filled in the chord's colour (right hand: the chord's three notes; left hand: its root, or the bass note of a slash chord like Bb/D), and the next chord's keys are marked with dots. The note names are written above it. Works in every mode and in the Rock Out layout. Your choice is remembered.
 
