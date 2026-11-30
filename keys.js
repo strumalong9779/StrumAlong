@@ -42,7 +42,15 @@ function kbdSVG(now, next) {
 // The keyboard lights the keys of notes it receives on its navigate channels (Casio's are 4 for the
 // right hand and 3 for the left). Set the keyboard's MIDI IN Navigate to "BothHand Off" so it only lights them.
 const KL = { on: store.get('kbdLights', false), rch: store.get('kbdRch', 4), lch: store.get('kbdLch', 3), out: null, lit: [], access: null,
-  easy: store.get('kbdEasy', false), tone: store.get('kbdEasyTone', 18), held: new Map() };
+  easy: store.get('kbdEasy', false), tone: store.get('kbdEasyTone', 18), held: new Map(), lead: store.get('kbdLeadS', 0.4), litName: '' };
+// In Fixed tempo and Listen each block's keys light KL.lead seconds before the block reaches the line,
+// so your hand is already moving. Follow me waits for you, so there the lights show the current chord.
+function klLightIndex() {
+  if (!S.slots?.length) return -1;
+  const timed = S.playing && (S.mode !== 'follow' || S.demo);
+  if (!timed) return currentIndex();
+  return Math.max(0, Math.min(S.slots.length - 1, Math.floor(fixedPos() + KL.lead * 1000 / slotMs() + 1e-6)));
+}
 // 1-key chords: you press the chord's root (the one lit key, in the left-hand octave) and the keyboard
 // itself plays the whole chord, for as long as you hold the key. Played on its own MIDI channel.
 const KL_PLAY_CH = 6;
@@ -59,7 +67,7 @@ function klEasyKey(note, vel, on) {
     for (const n of ns) { try { KL.out.send([0x80 | (KL_PLAY_CH - 1), n, 0]); } catch {} }
     return;
   }
-  const now = kbdChord(KBD.nowName); if (!now) return;
+  const now = kbdChord(KL.litName || KBD.nowName); if (!now) return;
   if (note % 12 !== now.bass % 12 || note >= 60) return;    // only the lit root key (below middle C) makes the chord
   const ns = now.pcs.map(pc => 60 + pc);                    // the chord from middle C up; your own key is the bass
   KL.held.set(note, ns);
@@ -119,14 +127,16 @@ function kbdRender(force) {
   if (!KBD.on && !KL.on) return;
   const nowName = ($('now-chord')?.textContent || '').trim();
   const nextName = ($('next-name')?.textContent || '').trim();
-  const idx = typeof currentIndex === 'function' && S.slots?.length ? currentIndex() : -1;
-  const newBlock = idx !== KBD.idx; KBD.idx = idx;
-  if (newBlock && !force && nowName === KBD.nowName && KL.on) { klShow(kbdChord(nowName)); }   // same chord, next block: blink it back on
+  // the keys to light: the block KL.lead ahead (timed modes), lit again at every new block (the keyboard
+  // clears a light once its key is played); in Free play / Natural the chord on screen
+  if (KL.on || KL.easy) {
+    const li = typeof currentIndex === 'function' ? klLightIndex() : -1;
+    const litName = li >= 0 && S.mode !== 'free' && S.sound !== 'finger' ? S.slots[li].chord : nowName;
+    if (force || li !== KL.litIdx || litName !== KL.litName) { KL.litIdx = li; KL.litName = litName; klShow(kbdChord(litName)); }
+  }
   if (!force && nowName === KBD.nowName && nextName === KBD.nextName) return;
-  const chordChanged = force || nowName !== KBD.nowName;
   KBD.nowName = nowName; KBD.nextName = nextName;
   const now = kbdChord(nowName), next = kbdChord(nextName);
-  if (chordChanged) klShow(now);
   if (!KBD.on) return;
   $('kbd-svg').innerHTML = kbdSVG(now, next);
   $('kbd-label').innerHTML = now && KL.easy
@@ -147,6 +157,10 @@ function initKeys() {
   lb.onchange = async e => { KL.on = e.target.checked; store.set('kbdLights', KL.on); if (KL.on) await klConnect(); else klOff(); klStatus(); kbdRender(true); };
   rc.onchange = e => { klOff(); KL.rch = +e.target.value; store.set('kbdRch', KL.rch); kbdRender(true); };
   lc.onchange = e => { klOff(); KL.lch = +e.target.value; store.set('kbdLch', KL.lch); kbdRender(true); };
+  const ld = $('kl-lead'), ldv = $('kl-lead-v');
+  const showLead = () => { ldv.textContent = KL.lead === 0 ? 'right on the line' : `${KL.lead.toFixed(1)} s ahead`; };
+  ld.value = KL.lead; showLead();
+  ld.oninput = e => { KL.lead = +e.target.value; store.set('kbdLeadS', KL.lead); showLead(); };
   const eb = $('kl-easy'), et = $('kl-tone');
   KL_TONES.forEach(([p, n]) => et.add(new Option(n, p)));
   eb.checked = KL.easy; et.value = KL.tone;

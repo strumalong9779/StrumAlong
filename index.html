@@ -261,6 +261,9 @@
       <label class="ctl" title="For a USB keyboard: the one lit key is the chord's root; press it and the keyboard plays the whole chord while you hold it. Hand position stays real.">🎹 1-key chords
         <span><input type="checkbox" id="kl-easy"> <select id="kl-tone"></select></span>
       </label>
+      <label class="ctl" title="Fixed tempo and Listen: how far ahead of the chart the keys light, so your hand moves before the block reaches the line. Follow me always shows the current chord.">Light ahead
+        <span><input type="range" id="kl-lead" min="0" max="1" step="0.1" style="width:90px"> <span id="kl-lead-v" style="font-size:12px;color:var(--dim)"></span></span>
+      </label>
       <label class="ctl" title="The keyboard's MIDI IN Navigate channels (Casio: right 4, left 3)">Light channels
         <span>R <select id="kl-rch"></select> L <select id="kl-lch"></select></span>
       </label>

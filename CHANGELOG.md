@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.17.1 — November 2026
+- **Key lights run ahead.** In Fixed tempo and Listen the keyboard's keys now light a moment *before* each block reaches the line (0.4 s by default; ⚙ Settings → **Light ahead**, 0–1 s), so your hand is already moving when it's time to play. Scoring is unchanged. Follow me still shows the current chord, since it waits for you.
+
 ## 1.17.0 — November 2026
 - **🎹 1-key chords** (⚙ Settings, for a USB keyboard). The keyboard lights just the chord's root, in the left-hand octave below middle C; press it and the keyboard itself plays the whole chord, from middle C up, for as long as you hold the key (sound: rock organ, organ, piano, electric piano, strings or steel guitar). StrumAlong scores it as the full chord. Bm still means pressing B, so your hand learns the real positions. Sent on MIDI channel 6; full three-key chords are unchanged when it's off.
 
