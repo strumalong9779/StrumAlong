@@ -22,7 +22,7 @@
 
 It gets you playing real songs from your very first strum. It shows the chords and words big on your computer screen, lights the AeroBand's fret for each chord, and **waits for you**: in Follow me, the song only moves on when you play the chord, so you learn at your own pace. Already play? It works for you too. Runs free in Google Chrome on a Mac or Windows computer.
 
-![StrumAlong playing I've Been Working on the Railroad: the chord to play now, the scrolling chord chart and the words, with the new Band slider and Band styles highlighted](docs/screenshot.png)
+![StrumAlong 1.24 playing I've Been Working on the Railroad: the chord to play now, the scrolling chord chart and the words, with the new Studio open (guitar, piano and voice tracks, each with its own volume, saved as an MP3) and the Space-bar hint highlighted](docs/screenshot.png)
 
 - No install, no drivers, no AeroBand phone app needed.
 - Works with the guitar over Bluetooth, straight from the browser.
