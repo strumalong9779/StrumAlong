@@ -3,6 +3,11 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.19.0 — December 2026
+- **Two rock strum styles** (⚙ Settings → Guitar → Strum style, Computer sound): **Rock 8ths**, a power chord (root, fifth, octave) chugging on every eighth note with the beat accented, and **Pop-rock**, the classic down, down-up, up-down-up strum. They fill out the bar on rock songs; an up-strum still walks the bass into the next chord.
+- **Cleaner controls.** The top bar is now three tidy rows: playing (song, Start, mode, Tempo); 🔊 Sound (where the sound comes from and all the loudness sliders together) with ⚙ Settings; and Connect (guitar, Any instrument, Singing corrector, each with its status).
+- **⚙ Settings has a 🎸 Guitar page and a 🎹 Keyboard page**, plus a "For every instrument" section. It remembers your page (and opens on Keyboard if you use one), and it scrolls instead of running off the screen.
+
 ## 1.18.1 — December 2026
 - **☝️ One-finger wonder now teaches as it plays.** Every strum *sounds* like the right chord (from your chord sheet, if you added one), whichever fret you hold, but the frets light exactly as usual and each strum is still *graded* on the fret you held. So it always sounds good while you practise getting to the right fret. In Follow me the song keeps moving and a wrong fret counts as a miss. (Replaces the 1.18.0 "hold fret 1" version.)
 

@@ -170,4 +170,16 @@ function initKeys() {
   kbdRender(true);
   setInterval(kbdRender, 80);
 }
+// ⚙ Settings: one page for the guitar, one for the keyboard (remembered; keyboard first if you use one)
+function initSetTabs() {
+  const tabs = $('set-tabs'); if (!tabs) return;
+  const show = t => {
+    tabs.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    $('set-guitar').classList.toggle('hidden', t !== 'guitar'); $('set-keys').classList.toggle('hidden', t !== 'keys');
+    store.set('setTab', t); if (typeof keepOnScreen === 'function') keepOnScreen($('settings-panel'));
+  };
+  tabs.onclick = e => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); show(b.dataset.tab); } };
+  show(store.get('setTab', null) || (KBD.on || KL.on || KL.easy ? 'keys' : 'guitar'));
+}
 initKeys();
+initSetTabs();

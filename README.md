@@ -1,6 +1,6 @@
 # StrumAlong
 
-**Version 1.18.1** (December 2026) · see `CHANGELOG.md`
+**Version 1.19.0** (December 2026) · see `CHANGELOG.md`
 
 *Unofficial project, free and as-is: use at your own risk. See the [Disclaimer](#disclaimer) at the bottom.*
 
@@ -47,7 +47,7 @@ It gets you playing real songs from your very first strum. It shows the chords a
 
 **Sound:** normally the sound comes out of the **computer**, not the guitar: choose **Computer** (a clean strum of the chord you meant) or **Natural** (exactly what you play), and turn the guitar's volume knob down. **Guitar** uses the guitar's own speaker; **Silent** plays nothing. The user guide explains each one.
 
-**Strum style:** with Computer sound, pick **Fingerpick**, **Boom-chuck** or **Arpeggio** in Settings: you strum once per block and the computer plays the pattern. Strum up instead of down for a bass walk into the next chord.
+**Strum style:** with Computer sound, pick **Boom-chuck**, **Rock 8ths** (power chords on every eighth), **Pop-rock** (down, down-up, up-down-up), **Fingerpick** or **Arpeggio** in Settings: you strum once per block and the computer plays the pattern. Strum up instead of down for a bass walk into the next chord.
 
 **Privacy:** no accounts, no cookies. The hosted site keeps an anonymous visit count (GoatCounter) so we know whether anyone uses it; nothing you play is sent anywhere, and copies run from your own computer aren't counted.
 

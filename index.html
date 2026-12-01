@@ -87,11 +87,29 @@
   .fret.heard { box-shadow:0 0 0 3px var(--ok) inset; }
   .fret.heard.wrong { box-shadow:0 0 0 3px var(--bad) inset; }
 
+  /* top bar: row 1 = song and playing, row 2 = sound and connections */
+  .break { flex-basis:100%; height:0; }
+  .box { display:flex; align-items:center; gap:10px; border:1px solid #333a45; border-radius:10px; padding:5px 10px 5px 8px; position:relative; flex-wrap:wrap; }
+  .box-cap { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); margin-right:2px; }
+  header { row-gap:8px; }
+  #tempo { width:110px; }
+  #song-pick { max-width:230px; }
+  header > .grp, header > .seg, header > label.ctl { flex-shrink:0; }
+  header .chip { font-size:12px; padding:3px 8px; }
   .grp { display:flex; align-items:center; gap:8px; position:relative; }
   .sep { width:1px; height:28px; background:var(--line); }
   #settings-panel { position:absolute; right:0; top:calc(100% + 10px); z-index:50; background:var(--panel); border:1px solid #3a404b;
     border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:12px; min-width:280px; box-shadow:0 12px 32px #000a; }
   #settings-panel.hidden { display:none; }
+  #settings-panel { max-height:calc(100vh - 150px); overflow-y:auto; }
+  #settings-panel h3 { margin:4px 0 0; font-size:12px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); border-top:1px solid var(--line); padding-top:12px; }
+  #settings-panel .set-sec { display:flex; flex-direction:column; gap:12px; }
+  #settings-panel .set-sec.hidden { display:none; }
+  #set-tabs { align-self:flex-start; flex-shrink:0; }
+  #settings-panel { min-width:340px; }
+  #settings-panel .set-sec > * { flex-shrink:0; }
+  #settings-panel label.ctl > span { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+
   #settings-panel label.ctl { justify-content:space-between; color:var(--fg); }
   #settings-panel .tools { border-top:1px solid var(--line); padding-top:12px; }
   dialog#manage-dlg { background:var(--panel); color:var(--fg); border:1px solid #3a404b; border-radius:14px; padding:18px 20px; width:min(560px, 92vw); }
@@ -203,7 +221,17 @@
     <button data-mode="fixed">Fixed tempo</button>
     <button data-mode="free">Free play</button>
   </div>
-  <span class="sep"></span>
+  <label class="ctl" id="tempo-ctl">Tempo
+    <input id="tempo" type="range" min="30" max="80" step="1">
+    <span id="tempo-val"></span>
+  </label>
+  
+  
+  
+  
+  
+  <div class="break"></div>
+  <div class="box" id="sound-box"><span class="box-cap">🔊 Sound</span>
   <!-- Sound -->
   <div class="seg" id="sound-seg" title="Where the sound comes from">
     <button data-sound="guitar" class="on" title="The guitar's own speaker">Guitar</button>
@@ -212,25 +240,76 @@
     <button data-sound="silent" title="Your strums make no sound (turn the guitar's volume knob down) but are still read and graded — for practising along with Backing or Listen">Silent</button>
   </div>
   <label class="ctl" title="Loudness of the computer sound">Vol
-    <input id="vol" type="range" min="0.5" max="4" step="0.1" style="width:90px;accent-color:#5ac8f0">
+    <input id="vol" type="range" min="0.5" max="4" step="0.1" style="width:70px;accent-color:#5ac8f0">
   </label>
   <label class="ctl hidden" id="voice-ctl" title="The singer's loudness compared with the guitar: left = more guitar, right = more voice">Voice
-    <input id="voice-lvl" type="range" min="0" max="1.5" step="0.05" style="width:90px;accent-color:#f2a65a">
+    <input id="voice-lvl" type="range" min="0" max="1.5" step="0.05" style="width:70px;accent-color:#f2a65a">
   </label>
   <label class="ctl" id="band-ctl" title="Jam with the band: the drums and bass loudness compared with the guitar (pick the style in Settings)">Band
-    <input id="band-lvl" type="range" min="0" max="1.5" step="0.05" style="width:90px;accent-color:#8fd36b">
+    <input id="band-lvl" type="range" min="0" max="1.5" step="0.05" style="width:70px;accent-color:#8fd36b">
   </label>
-  <span class="sep"></span>
-  <label class="ctl" id="tempo-ctl">Tempo
-    <input id="tempo" type="range" min="30" max="80" step="1">
-    <span id="tempo-val"></span>
-  </label>
+  </div>
   <span class="spacer"></span>
+  <!-- Settings -->
+  <button id="side-btn" class="rock-only" type="button" title="Show the fret list, guitar setup and your pace" onclick="document.body.classList.toggle('side-open')">🎸 Frets &amp; setup</button>
+  <div class="grp" id="settings-grp">
+    <button id="settings-btn" title="Practice settings">⚙ Settings</button>
+    <div id="settings-panel" class="hidden">
+      <h2>Practice settings</h2>
+      <div class="seg" id="set-tabs"><button type="button" data-tab="guitar" class="on">🎸 Guitar</button><button type="button" data-tab="keys">🎹 Keyboard</button></div>
+      <div class="set-sec" id="set-guitar">
+        <label class="ctl" title="Every strum sounds like the right chord (from your chord sheet, if you added one), whichever fret you hold. The frets still light as usual and your strums are still graded on the fret you held. In Follow me the song keeps moving. Computer sound or Silent only.">☝️ One-finger wonder
+        <input type="checkbox" id="one-finger">
+      </label>
+        <label class="ctl" title="Which chords go on the guitar's 7 frets: just this song's chords (frets 1–4 or so), or all 7 chords of the song's key like AeroBand's own layout">Fret layout
+        <select id="fret-layout"><option value="song">Song chords</option><option value="key">Full key (7)</option></select>
+      </label>
+        <label class="ctl" title="Computer sound only: you strum once and the computer plays a pattern until the next block. An up-strum ends it with a bass walk into the next chord.">Strum style
+        <select id="strum-style"><option value="plain">Plain strum</option><option value="boom">Boom-chuck</option><option value="rock8">Rock 8ths (power chords)</option><option value="poprock">Pop-rock (D DU UDU)</option><option value="pick">Fingerpick</option><option value="arp">Arpeggio</option></select>
+      </label>
+        <div class="tools"><button id="chord-reset-btn" title="Put the guitar back the way it came: factory chords on the frets (C Dm Em F G Am Bdim), Easy Chord on, its own light colours. Then disconnects. Do this before going back to the AeroBand app.">↺ Chord reset &amp; disconnect</button></div>
+      </div>
+      <div class="set-sec hidden" id="set-keys">
+        <label class="ctl" title="Show a keyboard with the keys for the chord to play now (filled) and the next chord (dots). For keyboard and piano players.">🎹 Keyboard view
+        <input type="checkbox" id="kbd-on">
+      </label>
+        <label class="ctl" title="A USB keyboard with lighted keys (such as a Casio LK series) lights the chord's keys. On the Casio set FUNCTION → MIDIInNavigate to BothHand Off.">💡 Light the keyboard's keys
+        <input type="checkbox" id="kl-on">
+      </label>
+        <label class="ctl" title="For a USB keyboard: the one lit key is the chord's root; press it and the keyboard plays the whole chord while you hold it. Hand position stays real.">🎹 1-key chords
+        <span><input type="checkbox" id="kl-easy"> <select id="kl-tone"></select></span>
+      </label>
+        <label class="ctl" title="Fixed tempo and Listen: how far ahead of the chart the keys light, so your hand moves before the block reaches the line. Follow me always shows the current chord.">Light ahead
+        <span><input type="range" id="kl-lead" min="0" max="1" step="0.1" style="width:90px"> <span id="kl-lead-v" style="font-size:12px;color:var(--dim)"></span></span>
+      </label>
+        <label class="ctl" title="The keyboard's MIDI IN Navigate channels (Casio: right 4, left 3)">Light channels
+        <span>R <select id="kl-rch"></select> L <select id="kl-lch"></select></span>
+      </label>
+        <div id="kl-status" style="font-size:12px;color:var(--dim);margin-top:-6px"></div>
+      </div>
+      <h3>For every instrument</h3>
+      <div class="set-sec">
+        <label class="ctl" title="Jam with the band: drums and bass play along in Listen and Fixed tempo; in Follow me each good strum gets a bass note and a drum hit. Song style = whatever suits this song.">Band
+        <select id="band"><option value="auto">Song style</option><option value="folk">Folk (brushes)</option><option value="country">Country (train beat)</option><option value="rock">Rock</option><option value="off">Off</option></select>
+      </label>
+        <label class="ctl" title="How many strums each bar is split into (Follow me moves one block per strum)">Strums per bar
+        <select id="spb"><option selected>2</option><option>4</option></select>
+      </label>
+        <label class="ctl" title="How Listen/Backing strum, and the arrows in the chart: Easy = down-strums on the beat, Medium = a few up-strums, Full = the song's real pattern">Strum pattern
+        <select id="strum-level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="full">Full</option></select>
+      </label>
+        <label class="ctl" title="Play the tune during Listen and Fixed tempo"><input type="checkbox" id="melody" checked> Melody</label>
+        <label class="ctl hidden" id="vocals-ctl" title="Songs with a recorded singer: the words are sung during Listen and Fixed tempo (instead of the Melody tune). Not in Follow me."><input type="checkbox" id="vocals" checked> Vocals</label>
+        <label class="ctl" id="click-ctl"><input type="checkbox" id="click" checked> Click (Fixed tempo)</label>
+        <label class="ctl" id="backing-ctl" title="Fixed tempo: the computer plays the chords (like Listen) while you play along"><input type="checkbox" id="backing"> Backing (Fixed tempo)</label>
+      </div>
+    </div>
+  </div>
+  <div class="break"></div>
+  <div class="box" id="dev-box"><span class="box-cap">Connect</span>
   <!-- Guitar -->
   <div class="grp"><button id="lights-btn" title="Connect to the guitar over Bluetooth: lights, notes and setup. Click again to reset the guitar's chords and disconnect.">💡 Connect</button><span id="guitar" class="chip">not connected</span></div>
   <div class="grp"><button id="mic-btn" title="EXPERIMENTAL · Any instrument: play a real guitar, keyboard, ukulele… StrumAlong listens through the microphone and hears the chords you play, so Follow me, Fixed tempo and Free play work without the AeroBand. Nothing is recorded. Click again to turn it off. Tip: headphones, so it hears only you.">🎤 Any instrument</button><span id="mic-chip" class="chip">experimental</span></div>
-  <!-- Settings -->
-  <button id="side-btn" class="rock-only" type="button" title="Show the fret list, guitar setup and your pace" onclick="document.body.classList.toggle('side-open')">🎸 Frets &amp; setup</button>
   <div class="grp" id="sing-grp">
     <button id="sing-btn" type="button" title="EXPERIMENTAL · Singing corrector: sing into the microphone and hear yourself in tune in your headphones, in the key you set. Nothing is recorded.">🎙 Singing corrector</button><span id="sing-chip" class="chip">experimental</span>
     <div id="sing-panel" class="hidden">
@@ -248,50 +327,6 @@
       <div style="font-size:12px">Nothing is recorded or saved: your voice only goes to your headphones.</div>
     </div>
   </div>
-  <div class="grp" id="settings-grp">
-    <button id="settings-btn" title="Practice settings">⚙ Settings</button>
-    <div id="settings-panel" class="hidden">
-      <h2>Practice settings</h2>
-      <label class="ctl" title="Show a keyboard with the keys for the chord to play now (filled) and the next chord (dots). For keyboard and piano players.">🎹 Keyboard view
-        <input type="checkbox" id="kbd-on">
-      </label>
-      <label class="ctl" title="A USB keyboard with lighted keys (such as a Casio LK series) lights the chord's keys. On the Casio set FUNCTION → MIDIInNavigate to BothHand Off.">💡 Light the keyboard's keys
-        <input type="checkbox" id="kl-on">
-      </label>
-      <label class="ctl" title="For a USB keyboard: the one lit key is the chord's root; press it and the keyboard plays the whole chord while you hold it. Hand position stays real.">🎹 1-key chords
-        <span><input type="checkbox" id="kl-easy"> <select id="kl-tone"></select></span>
-      </label>
-      <label class="ctl" title="Fixed tempo and Listen: how far ahead of the chart the keys light, so your hand moves before the block reaches the line. Follow me always shows the current chord.">Light ahead
-        <span><input type="range" id="kl-lead" min="0" max="1" step="0.1" style="width:90px"> <span id="kl-lead-v" style="font-size:12px;color:var(--dim)"></span></span>
-      </label>
-      <label class="ctl" title="The keyboard's MIDI IN Navigate channels (Casio: right 4, left 3)">Light channels
-        <span>R <select id="kl-rch"></select> L <select id="kl-lch"></select></span>
-      </label>
-      <div id="kl-status" style="font-size:12px;color:var(--dim);margin-top:-6px"></div>
-      <label class="ctl" title="Every strum sounds like the right chord (from your chord sheet, if you added one), whichever fret you hold. The frets still light as usual and your strums are still graded on the fret you held. In Follow me the song keeps moving. Computer sound or Silent only.">☝️ One-finger wonder
-        <input type="checkbox" id="one-finger">
-      </label>
-      <label class="ctl" title="Which chords go on the guitar's 7 frets: just this song's chords (frets 1–4 or so), or all 7 chords of the song's key like AeroBand's own layout">Fret layout
-        <select id="fret-layout"><option value="song">Song chords</option><option value="key">Full key (7)</option></select>
-      </label>
-      <label class="ctl" title="How Listen/Backing strum, and the arrows in the chart: Easy = down-strums on the beat, Medium = a few up-strums, Full = the song's real pattern">Strum pattern
-        <select id="strum-level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="full">Full</option></select>
-      </label>
-      <label class="ctl" title="Computer sound only: you strum once and the computer plays a pattern until the next block. An up-strum ends it with a bass walk into the next chord.">Strum style
-        <select id="strum-style"><option value="plain">Plain strum</option><option value="boom">Boom-chuck</option><option value="pick">Fingerpick</option><option value="arp">Arpeggio</option></select>
-      </label>
-      <label class="ctl" title="Jam with the band: drums and bass play along in Listen and Fixed tempo; in Follow me each good strum gets a bass note and a drum hit. Song style = whatever suits this song.">Band
-        <select id="band"><option value="auto">Song style</option><option value="folk">Folk (brushes)</option><option value="country">Country (train beat)</option><option value="rock">Rock</option><option value="off">Off</option></select>
-      </label>
-      <label class="ctl" title="How many strums each bar is split into (Follow me moves one block per strum)">Strums per bar
-        <select id="spb"><option selected>2</option><option>4</option></select>
-      </label>
-      <label class="ctl" title="Play the tune during Listen and Fixed tempo"><input type="checkbox" id="melody" checked> Melody</label>
-      <label class="ctl hidden" id="vocals-ctl" title="Songs with a recorded singer: the words are sung during Listen and Fixed tempo (instead of the Melody tune). Not in Follow me."><input type="checkbox" id="vocals" checked> Vocals</label>
-      <label class="ctl" id="click-ctl"><input type="checkbox" id="click" checked> Click (Fixed tempo)</label>
-      <label class="ctl" id="backing-ctl" title="Fixed tempo: the computer plays the chords (like Listen) while you play along"><input type="checkbox" id="backing"> Backing (Fixed tempo)</label>
-      <div class="tools"><button id="chord-reset-btn" title="Put the guitar back the way it came: factory chords on the frets (C Dm Em F G Am Bdim), Easy Chord on, its own light colours. Then disconnects. Do this before going back to the AeroBand app.">↺ Chord reset &amp; disconnect</button></div>
-    </div>
   </div>
   <input id="add-song-file" type="file" accept=".txt,.text,.cho,.crd,.pro,.chopro,.chordpro,.json,text/plain" multiple class="hidden">
 </header>

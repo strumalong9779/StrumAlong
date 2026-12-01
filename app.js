@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.18.1';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.19.0';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -60,7 +60,7 @@ const S = {
   click: store.get('click', true),
   backing: store.get('backing', false),          // Fixed tempo: the Mac strums the chords along with you
   strumLevel: store.get('strumLevel', 'easy'),   // easy / medium / full strum pattern
-  strumStyle: store.get('strumStyle', 'plain'),  // Computer sound: plain / boom (boom-chuck) / pick (fingerpick) / arp (arpeggio)
+  strumStyle: store.get('strumStyle', 'plain'),  // Computer sound: plain / boom (boom-chuck) / rock8 (power-chord eighths) / poprock (D-DU-UDU) / pick (fingerpick) / arp (arpeggio)
   fretLayout: store.get('fretLayout', 'song'),   // 'song' = only the song's chords; 'key' = all 7 chords of the key
   volume: store.get('volume', 2.2),     // Mac sound level (1 = old level)
   verse: store.get('verse', 'all'),
@@ -358,6 +358,24 @@ function stylePlan(chord, dir, vel, t) {
       const bassBeat = bpb === 3 ? j % 3 === 0 : j % 2 === 0;
       if (bassBeat) note(j * 2 * mul, 'bass', (j % 4 === 0) === flip ? root : alt, 0.75);
       else ev.push({ k: j * 2 * mul, fn: at => strumChord(chord, 'down', vel * 0.8, at, 4) });
+    }
+  } else if (st === 'rock8') {
+    // Rock 8ths: a power chord (root, fifth, octave) chugging on every eighth, accented on the beats.
+    const r = root; if (r != null) {
+      const pw = [r, r + 7, r + 12];
+      for (let k = 0; k < base; k++) {
+        const acc = k % 2 === 0 ? (k % 4 === 0 ? 0.8 : 0.68) : 0.5;
+        pw.forEach((n, i) => ev.push({ k: k * mul, fn: at => playNote('pw' + i, n, at + i * 0.004, acc * f) }));
+      }
+    }
+  } else if (st === 'poprock') {
+    // Pop-rock strum: Down, Down-Up, Up-Down-Up over a bar (D . D U . U D U), shortened for shorter blocks.
+    const bar = 'D.DU.UDU', n8 = Math.max(2, base), pat = n8 >= 8 ? bar : n8 >= 4 ? 'D.DU' : 'DU';
+    for (let k = 0; k < n8; k++) {
+      const c = pat[k % pat.length];
+      if (c === '.') continue;
+      const d = c === 'D' ? 'down' : 'up', v = vel * (k % 2 === 0 ? 0.85 : 0.62);
+      ev.push({ k: k * mul, fn: at => strumChord(chord, d, v, at) });
     }
   } else if (st === 'pick') {
     for (let k = 0; k < E; k++) {
