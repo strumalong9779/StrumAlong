@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.20.0 — December 2026
+- **☝️ One-finger wonder works on a USB keyboard too.** Any key makes the keyboard play the chord that's due (in the 1-key chords sound); it counts as right only if you pressed that chord's root, the lit key. With the guitar, whichever fret you hold, the computer plays the chord that's due and your fret is graded. Either way it always sounds right while you learn, and in Follow me the song keeps moving. The switch is now under ⚙ Settings → For every instrument.
+
 ## 1.19.0 — December 2026
 - **Two rock strum styles** (⚙ Settings → Guitar → Strum style, Computer sound): **Rock 8ths**, a power chord (root, fifth, octave) chugging on every eighth note with the beat accented, and **Pop-rock**, the classic down, down-up, up-down-up strum. They fill out the bar on rock songs; an up-strum still walks the bass into the next chord.
 - **Cleaner controls.** The top bar is now three tidy rows: playing (song, Start, mode, Tempo); 🔊 Sound (where the sound comes from and all the loudness sliders together) with ⚙ Settings; and Connect (guitar, Any instrument, Singing corrector, each with its status).

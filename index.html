@@ -258,9 +258,6 @@
       <h2>Practice settings</h2>
       <div class="seg" id="set-tabs"><button type="button" data-tab="guitar" class="on">🎸 Guitar</button><button type="button" data-tab="keys">🎹 Keyboard</button></div>
       <div class="set-sec" id="set-guitar">
-        <label class="ctl" title="Every strum sounds like the right chord (from your chord sheet, if you added one), whichever fret you hold. The frets still light as usual and your strums are still graded on the fret you held. In Follow me the song keeps moving. Computer sound or Silent only.">☝️ One-finger wonder
-        <input type="checkbox" id="one-finger">
-      </label>
         <label class="ctl" title="Which chords go on the guitar's 7 frets: just this song's chords (frets 1–4 or so), or all 7 chords of the song's key like AeroBand's own layout">Fret layout
         <select id="fret-layout"><option value="song">Song chords</option><option value="key">Full key (7)</option></select>
       </label>
@@ -289,6 +286,9 @@
       </div>
       <h3>For every instrument</h3>
       <div class="set-sec">
+        <label class="ctl" title="Everything you play sounds like the right chord (from your chord sheet, if you added one). Guitar: whichever fret you hold, it plays the chord that's due (Computer sound or Silent). USB keyboard: any key makes the keyboard play the chord that's due. You are still graded on what you played (the right fret, or the chord's root key). In Follow me the song keeps moving.">☝️ One-finger wonder
+        <input type="checkbox" id="one-finger">
+      </label>
         <label class="ctl" title="Jam with the band: drums and bass play along in Listen and Fixed tempo; in Follow me each good strum gets a bass note and a drum hit. Song style = whatever suits this song.">Band
         <select id="band"><option value="auto">Song style</option><option value="folk">Folk (brushes)</option><option value="country">Country (train beat)</option><option value="rock">Rock</option><option value="off">Off</option></select>
       </label>

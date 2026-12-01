@@ -59,21 +59,27 @@ function klSetTone() {
   if (!KL.out) return;
   try { KL.out.send([0xB0 | (KL_PLAY_CH - 1), 0, 0]); KL.out.send([0xB0 | (KL_PLAY_CH - 1), 32, 0]); KL.out.send([0xC0 | (KL_PLAY_CH - 1), KL.tone]); KL.out.send([0xB0 | (KL_PLAY_CH - 1), 7, 110]); } catch {}
 }
+// ☝️ One-finger wonder on a keyboard: ANY key makes the keyboard play the chord that's due; it is scored
+// as right only if you pressed that chord's root (the lit key), otherwise as a miss.
+const kbOneFinger = () => typeof oneFingerOn === 'function' && oneFingerOn();
 function klEasyKey(note, vel, on) {
-  if (!KL.out) return;
   if (!on) {   // let go: the chord stops
     const ns = KL.held.get(note); if (!ns) return;
     KL.held.delete(note);
-    for (const n of ns) { try { KL.out.send([0x80 | (KL_PLAY_CH - 1), n, 0]); } catch {} }
+    if (KL.out) for (const n of ns) { try { KL.out.send([0x80 | (KL_PLAY_CH - 1), n, 0]); } catch {} }
     return;
   }
   const now = kbdChord(KL.litName || KBD.nowName); if (!now) return;
-  if (note % 12 !== now.bass % 12 || note >= 60) return;    // only the lit root key (below middle C) makes the chord
+  const one = kbOneFinger(), rootKey = note % 12 === now.bass % 12;
+  if (!one && (!rootKey || note >= 60)) return;             // 1-key chords: only the lit root key (below middle C) makes the chord
+  if (KL.held.has(note)) return;
   const ns = now.pcs.map(pc => 60 + pc);                    // the chord from middle C up; your own key is the bass
   KL.held.set(note, ns);
-  for (const n of ns) { try { KL.out.send([0x90 | (KL_PLAY_CH - 1), n, Math.max(40, vel)]); } catch {} }
+  if (KL.out) for (const n of ns) { try { KL.out.send([0x90 | (KL_PLAY_CH - 1), n, Math.max(40, vel)]); } catch {} }
   const t = performance.now();
-  ns.forEach(n => setTimeout(() => onNote(n, vel, t), 0));   // StrumAlong hears the whole chord, so it scores it
+  // what StrumAlong scores: the chord that's due if you hit its root, otherwise the major chord on the key you pressed
+  const judged = rootKey ? ns : [0, 4, 7].map(i => note + i);
+  judged.forEach(n => setTimeout(() => onNote(n, vel, t), 0));
 }
 function klPick() {
   if (!KL.access) return null;
@@ -109,9 +115,9 @@ function klRelight() {
 }
 // notes the keyboard might echo back on the light channels are not your playing
 function klEcho(ch, d) {
-  if (!KL.on && !KL.easy) return false;
+  if (!KL.on && !KL.easy && !kbOneFinger()) return false;
   if (ch === KL.rch - 1 || ch === KL.lch - 1 || ch === KL_PLAY_CH - 1) return true;
-  if (KL.easy && d) { const st = d[0] & 0xf0; if (st === 0x90 && d[2] > 0) klEasyKey(d[1], d[2], true); else if (st === 0x80 || st === 0x90) klEasyKey(d[1], 0, false); }
+  if ((KL.easy || kbOneFinger()) && d) { const st = d[0] & 0xf0; if (st === 0x90 && d[2] > 0) klEasyKey(d[1], d[2], true); else if (st === 0x80 || st === 0x90) klEasyKey(d[1], 0, false); }
   clearTimeout(KL.relightT); KL.relightT = setTimeout(klRelight, 350);   // you played: light the chord again once you let go
   return false;
 }
@@ -166,7 +172,8 @@ function initKeys() {
   eb.checked = KL.easy; et.value = KL.tone;
   eb.onchange = async e => { KL.easy = e.target.checked; store.set('kbdEasy', KL.easy); if (KL.easy && !KL.out) await klConnect(); klSetTone(); kbdRender(true); };
   et.onchange = e => { KL.tone = +e.target.value; store.set('kbdEasyTone', KL.tone); klSetTone(); };
-  if (KL.on || KL.easy) klConnect().then(() => { klSetTone(); kbdRender(true); });
+  if (KL.on || KL.easy || S.oneFinger) klConnect().then(() => { klSetTone(); kbdRender(true); });
+  $('one-finger').addEventListener('change', async e => { if (e.target.checked && !KL.out) { await klConnect(); klSetTone(); } });
   kbdRender(true);
   setInterval(kbdRender, 80);
 }
