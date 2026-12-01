@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.21.0 — December 2026
+- **⌨️ No guitar, no keyboard, no problem.** With ☝️ One-finger wonder on (Computer sound or Silent), press **Space** while a song plays and the computer strums the chord that's due; **Shift+Space** is an up strum. You're graded on timing (on time / early / late in Fixed tempo), and in Follow me each press moves the song on. **Esc** stops the song. Space still starts the song, and with One-finger wonder off it's Play/Stop exactly as before. A hint under the sound buttons reminds you.
+
 ## 1.20.0 — December 2026
 - **☝️ One-finger wonder works on a USB keyboard too.** Any key makes the keyboard play the chord that's due (in the 1-key chords sound); it counts as right only if you pressed that chord's root, the lit key. With the guitar, whichever fret you hold, the computer plays the chord that's due and your fret is graded. Either way it always sounds right while you learn, and in Follow me the song keeps moving. The switch is now under ⚙ Settings → For every instrument.
 

@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.20.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.21.0';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -1027,13 +1027,15 @@ function renderLyrics(slot) {
 function renderSound() {
   const el = $('sound-status');
   if (S.sound === 'guitar') { el.innerHTML = ''; return; }
-  if (S.sound === 'silent') { el.innerHTML = '<b>Silent practice</b> — your strums make no sound but are still read and graded. Turn the guitar\'s volume knob down. Tip: Fixed tempo + Backing.'; return; }
+  if (S.sound === 'silent') { el.innerHTML = '<b>Silent practice</b> — your strums make no sound but are still read and graded. Turn the guitar\'s volume knob down. Tip: Fixed tempo + Backing.' + (oneFingerOn() ? ' ⌨️ Or press <b>Space</b> to strum, <b>Esc</b> to stop.' : ''); return; }
+  const spaceTip = oneFingerOn() ? ' <span class="space-tip">⌨️ No instrument? Press <b>Space</b> to strum (Shift+Space = up), <b>Esc</b> to stop.</span>' : '';
   const st = S.samplesState;
   el.innerHTML = st === 'ready'
     ? `<b>${S.sound === 'finger' ? 'Natural mode — Easy Chord ' + (L.easy === false ? 'off' : '(connect to turn it off)') + ', the computer plays every string as you play it' : 'Computer sound on'}</b> → ${S.speaker ? S.speaker : '<span style="color:var(--early)">the computer\'s current output</span>'}. Turn the guitar's volume knob all the way down so you only hear the clean strum.`
     : st === 'loading' ? 'Loading guitar sound…'
     : st === 'failed' ? `<span style="color:var(--bad)">Couldn't load the guitar sound (needs internet the first time).</span>`
     : 'Click anywhere on this page to turn on the computer sound.';
+  el.innerHTML += spaceTip;
 }
 function renderSide() {
   renderSound();
@@ -1738,6 +1740,20 @@ function voicing(chord) {
   const c = chordPCs(chord); if (!c) return [];
   return [40, 45, 50, 55, 59, 64].map(open => { for (let f = 0; f <= 4; f++) if (c.pcs.includes((open + f) % 12)) return open + f; return open; });
 }
+// ⌨️ Space-bar one-finger wonder: no instrument needed. With One-finger wonder on, while a song plays,
+// Space strums the chord that's due (Shift+Space = up strum) and you're graded on timing. Esc stops.
+// Returns false when it doesn't apply, so Space keeps its usual Play/Stop job.
+function spaceStrum(up) {
+  if (!oneFingerOn() || !S.playing || S.demo || !S.song) return false;
+  if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();   // Space mustn't also click a button
+  const t = performance.now(), want = wantedChord(t);
+  if (!want) return true;
+  const dir = up ? 'up' : 'down', vel = up ? 64 : 80;
+  if (S.sound === 'mac') playStyled(want, dir, vel, t);
+  onStrum({ t, chord: want, dir, vel, notes: voicing(want), key: 'space' });
+  return true;
+}
+window.spaceStrum = spaceStrum;
 window.fakeStrum = (fret, up = false) => {
   const chord = S.song?.easyChord?.[fret]; if (!chord) return;
   let notes = voicing(chord); if (up) notes = notes.reverse();
@@ -1905,7 +1921,8 @@ $('song-pick').onchange = e => {
 
 window.addEventListener('keydown', e => {
   if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
-  if (e.code === 'Space') { e.preventDefault(); S.playing ? stop() : start(); }
+  if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; if (!spaceStrum(e.shiftKey)) S.playing ? stop() : start(); }
+  else if (e.key === 'Escape' && S.playing && oneFingerOn()) stop();
   else if (/^Digit[1-7]$/.test(e.code)) fakeStrum(+e.code.slice(5), e.shiftKey);
   else if (e.key === 'ArrowRight' && S.mode === 'follow') { S.pos = Math.min(S.slots.length - 1, S.pos + 1); renderAll(); }
   else if (e.key === 'ArrowLeft' && S.mode === 'follow') { S.pos = Math.max(0, S.pos - 1); S.slots[S.pos].res = null; renderAll(); }
