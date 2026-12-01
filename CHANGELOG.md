@@ -3,6 +3,11 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.23.0 — December 2026
+- **👂 Listen & lock (experimental): play a Rock Out song from any app.** Under the video, **Music from → 🔊 Another app**. Click **👂 Listen & lock**, then press play in Spotify, Apple Music, a CD player or a record player (out loud, so the computer's microphone hears it). StrumAlong locks on the first sound, fine-tunes within a few seconds, and keeps the lane in step for the whole song by matching what it hears against the song's chord map. Already playing? It finds the spot mid-song. Pause, and the lane waits; skip, and it finds the new spot. Songs repeat their chords, so if it can't tell verse 1 from verse 3 it offers the spots to click. **T** = tap on the first beat (no mic), **← →** = nudge 50 ms, **L** = lock again. Words, grading, band, piano and the singing corrector all work as with the video. No ads, no YouTube needed.
+- **Only listens, never records.** StrumAlong never connects to the other app or its account and never touches its audio; the microphone sound is analysed live and thrown away.
+- **Terms of use** added: use legitimate music sources only, within your music service's terms.
+
 ## 1.22.0 — December 2026
 - **🎹 Piano sound.** ⚙ Settings → For every instrument → **Chord sound**: 🎸 Guitar (as before) or 🎹 Piano. Works however you play: Space bar, guitar, USB keyboard or microphone. Listen plays the song on the piano too.
 - **🎹 Piano patterns** (the keyboard player's version of strum styles, known as comping): press once and the piano fills the block. **Block chords**, **Rock pulse** (chord on every eighth, bass on the beat), **Oom-pah** (bass, chord, bass, chord; a waltz in 3/4), **Ballad** (held bass, chord on the beat, its notes rolling in eighths), **Alberti** (low, high, middle, high) and **Arpeggio** (up and back). Press harder, play louder. **Shift+Space** (or an up-strum) ends the block with a fill: the bass walks into the next chord.

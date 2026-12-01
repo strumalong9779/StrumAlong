@@ -1,9 +1,11 @@
 # StrumAlong
 
-**Version 1.22.0** (December 2026) · see `CHANGELOG.md`
+**Version 1.23.0** (December 2026) · see `CHANGELOG.md`
 
 *Unofficial project, free and as-is: use at your own risk. See the [Disclaimer](#disclaimer) at the bottom.*
 
+> **👂 New in 1.23 (experimental): play along with music from any app.** In a Rock Out song, pick **Music from → 🔊 Another app**, click **👂 Listen & lock**, then press play in Spotify, Apple Music, on a CD or a record. StrumAlong locks on the first sound and keeps the lane in step by listening. Start mid-song, pause, skip: it follows. Nothing is ever recorded. Please read the [Terms of use](#terms-of-use).
+>
 > **🎙 New in 1.14 (experimental): the singing corrector.** Sing along into your computer's microphone and hear yourself in tune in your headphones. You set the key (StrumAlong shows the key the chords suggest, and warns you when the song is about to change key); change it any time with ▲▼, the [ ] keys, Page Up / Page Down, a foot pedal or a thumbs up / down. Nothing is recorded.
 >
 > **📋 New in 1.13: words for Rock Out.** Paste a chord sheet you have for a Rock Out song and StrumAlong lines it up with the record: the words show under the chords, and where the sheet and the Listener disagree, the sheet's chords win. Your sheet stays in your browser.
@@ -105,7 +107,17 @@ Rock Out lets you play along with famous songs, and it was built to respect the 
 3. **Chords are free for everyone.** A Rock Out song file holds only chord names and when they change, for example "C, then G two beats later". No melody, tab, sheet music, recording or snippet of audio. Chord progressions are the shared building blocks of music: in the Ed Sheeran "Thinking Out Loud" case (*Structured Asset Sales v. Sheeran*, 2024), the US Court of Appeals for the Second Circuit held that chord progressions and harmonic rhythm are not protected by copyright, and the Supreme Court declined to review it.
 4. **The Listener listens; it doesn't record.** When you make your own Rock Out song, the Listener hears the song through your microphone, keeps only a summary of which notes it hears, and saves only chord names and their timing. No sound is ever recorded, saved or uploaded.
 5. **Names are used only to say which song it is.** Song titles and artist names identify the song. StrumAlong is not affiliated with or endorsed by any artist, label, publisher or by YouTube.
-6. **Own a song and want it changed or removed?** Open an Issue on GitHub, or send a notice through [GitHub's own copyright process](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy).
+6. **👂 Listen & lock only listens.** When you play a Rock Out song from another app (Spotify, Apple Music, a CD…), StrumAlong never connects to that app, its account or its servers, and never touches its audio or copy protection. It hears the music through your microphone the way you do, compares what it hears with the song's chord names, and moves the lane to match. The sound is analysed live and thrown away: never recorded, saved or sent anywhere.
+7. **Own a song and want it changed or removed?** Open an Issue on GitHub, or send a notice through [GitHub's own copyright process](https://docs.github.com/en/site-policy/content-removal-policies/dmca-takedown-policy).
+
+## Terms of use
+
+These terms cover using the StrumAlong app (the hosted site and the app files) and its song files. (StrumAlong's source code stays under its MIT licence.)
+
+- **Use legitimate music sources only.** Play music you have a legitimate right to play: your own paid or free subscription used within its terms (for example Spotify or Apple Music), music you have bought, your own CDs or records, or the artist's official upload on YouTube. Using StrumAlong with pirated, ripped or otherwise unlawful copies is not permitted under these terms.
+- **You are responsible for how you use it.** Follow the terms of the music services and devices you use, including their personal, non-commercial use limits. StrumAlong is for personal practice and enjoyment.
+- **Don't use it to get around anything.** Don't use StrumAlong to record, copy, download or redistribute music, or to get around ads, copy protection or a service's rules.
+- **Using StrumAlong in breach of these terms means you are not permitted to use it.**
 
 ## Visits
 

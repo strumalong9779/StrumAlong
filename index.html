@@ -203,6 +203,13 @@
   #sing-cam { width:72px; border-radius:6px; transform:scaleX(-1); }
   body.rock #sing-card { padding:6px 12px; gap:2px; }
   body.rock #sing-key { font-size:20px; }
+  #src-seg { margin: 0 0 8px; } #src-seg .seg-lbl { font-size: 12px; color: var(--muted, #9aa); margin-right: 6px; align-self: center; }
+  #ext-box { padding: 14px; border: 1px dashed #3a4150; border-radius: 10px; margin-bottom: 8px; }
+  #ext-box .ext-big { font-size: 15px; margin-bottom: 10px; } #ext-box .ext-row { margin-bottom: 10px; }
+  #ext-box .ext-status { font-size: 16px; min-height: 24px; margin-bottom: 8px; } #ext-box .ext-small { font-size: 12px; color: #9aa3ad; }
+  #ext-listen.on { background: #2a7; color: #fff; }
+  #ext-box a { color: #8ab4ff; }
+  #ext-pick { font-size: 13px; margin-top: 6px; } #ext-pick button { margin: 3px 2px; }
 </style>
 </head>
 <body>
@@ -372,8 +379,16 @@
     </div>
 
     <div id="yt-panel" class="panel hidden">
+      <div class="seg" id="src-seg" title="Where the music comes from: the artist's video on YouTube, or the song playing in any other app (Spotify, Apple Music, a CD…) that StrumAlong listens to"><span class="seg-lbl">Music from</span><button type="button" data-src="yt" class="on">▶ YouTube video</button><button type="button" data-src="ext">🔊 Another app</button></div>
       <div id="yt-box"><div id="yt"></div></div>
-      <div id="yt-note"><span class="yt-about"><b>🎸 Rock Out</b> · plays along with the artist's official video on YouTube · use ▶ Listen or Fixed tempo · the Tempo slider slows it down<br></span><span style="display:inline-block;margin:6px 0 2px"><button id="sheet-btn" type="button">📋 Add a chord sheet (for the words)</button> <span id="sheet-status"></span></span><br>Uses YouTube's player: by playing you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> · <a href="https://github.com/strumalong9779/StrumAlong/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></div>
+      <div id="ext-box" class="hidden">
+        <div class="ext-big">🔊 Play the song in <b>your own music app</b> (Spotify, Apple Music, a CD, a record…), out loud so this computer's microphone can hear it.</div>
+        <div class="ext-row"><button id="ext-listen" type="button" class="primary">👂 Listen &amp; lock</button> <button id="ext-tap" type="button" title="No microphone? Press this (or T) right on the song's first beat">👆 Tap first beat (T)</button></div>
+        <div id="ext-status" class="ext-status"></div>
+        <div id="ext-pick" class="ext-pick"></div>
+        <div class="ext-small"><b>Experimental.</b> StrumAlong listens, finds where you are in the song and keeps the lane in step: start mid-song, pause, skip, it follows. Keys: <b>T</b> tap the first beat · <b>←</b> <b>→</b> nudge 50 ms · <b>L</b> lock again. The microphone is only analysed live: <b>never recorded, saved or sent</b>. The Tempo slider can't slow another app's music.<br><b>Use legitimate music only:</b> your own subscription or purchase, used within that service's terms. You're responsible for how you use it: see the <a href="https://github.com/strumalong9779/StrumAlong#terms-of-use" target="_blank" rel="noopener">Terms of use</a>.</div>
+      </div>
+      <div id="yt-note"><span class="yt-about"><b>🎸 Rock Out</b> · plays along with the artist's official video on YouTube · use ▶ Listen or Fixed tempo · the Tempo slider slows it down<br></span><span style="display:inline-block;margin:6px 0 2px"><button id="sheet-btn" type="button">📋 Add a chord sheet (for the words)</button> <span id="sheet-status"></span></span><br><span id="yt-terms">Uses YouTube's player: by playing you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> · </span><a href="https://github.com/strumalong9779/StrumAlong/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></div>
     </div>
 
     <div id="lane-wrap" class="panel" style="padding:10px">
@@ -425,7 +440,7 @@
 <div id="drop" class="hidden">Drop a chord sheet, ChordPro, lyrics or song file</div>
 <script>
   // Always load the newest code (otherwise Chrome may reuse a stale cached copy).
-  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <!-- Anonymous visit count (GoatCounter: no cookies, nothing personal). Not counted when run from your own computer. -->
 <script data-goatcounter="https://strumalong.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
