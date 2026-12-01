@@ -4,7 +4,7 @@
 
 *Unofficial project, free and as-is: use at your own risk. See the [Disclaimer](#disclaimer) at the bottom.*
 
-> **🎵 New in 1.25: Hum a song.** Pick **🎵 Hum a song…** in the song menu and hum any tune along to a click. StrumAlong hears your notes, finds the key, writes simple chords under them (click any chord to change it, or 🎲 for other chords) and saves it as a song you can play, sing and record. Nobody needs to be a composer to make original music.
+> **🎵 New in 1.25 (experimental): Hum a song.** Pick **🎵 Hum a song…** in the song menu and hum any tune along to a click. StrumAlong hears your notes, finds the key, writes simple chords under them (click any chord to change it, or 🎲 for other chords) and saves it as a song you can play, sing and record. Nobody needs to be a composer to make original music.
 >
 > **🎚 New in 1.24: the Studio. Make your own track.** Press **🎚 Studio** next to Start. Record what you play (guitar or piano: strum styles, piano patterns, a USB keyboard), then your voice (in tune with the singing corrector), each one playing along while you record the next. Set a volume for each track, and save the mix as an **MP3** or WAV. Everything stays in your browser.
 >

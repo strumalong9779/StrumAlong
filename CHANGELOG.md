@@ -4,7 +4,7 @@ Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
 ## 1.25.0 — December 2026
-- **🎵 Hum a song.** In the song menu, **🎵 Hum a song…**. Pick a tempo, 4, 8 or 16 bars and 4/4 or 3/4, press **⏺ Hum**, and hum any tune after a one-bar count-in. StrumAlong tracks your pitch, leaves out how sharp or flat you hum overall, splits repeated notes ("da-da"), snaps the notes to the beat and finds the key. Clearly sung notes stay exactly as sung; only notes between two pitches are nudged into the key.
+- **🎵 Hum a song (experimental).** In the song menu, **🎵 Hum a song…**. Pick a tempo, 4, 8 or 16 bars and 4/4 or 3/4, press **⏺ Hum**, and hum any tune after a one-bar count-in. StrumAlong tracks your pitch, leaves out how sharp or flat you hum overall, splits repeated notes ("da-da"), snaps the notes to the beat and finds the key. Clearly sung notes stay exactly as sung; only notes between two pitches are nudged into the key.
 - **Chords under your tune:** one per bar (or two), chosen to fit the melody and to move naturally, starting and ending at home. Folk-style borrowed chords (a C or a Dm in D major) are used when the tune asks for them. Click any chord to change it (best fits first), 🎲 **Other chords** for a fresh progression, or pick the **Key** yourself.
 - **▶ Hear it**, then **💾 Save as a song**: it becomes a normal song with your melody, so you can play along, sing it with the 🎙 singing corrector, add words with 📋 Add a chord sheet, record it in the 🎚 Studio and save an MP3. Optionally your humming is kept as a 🎤 Studio track.
 - Terms of use: a tune you make up is yours; someone else's tune stays theirs.

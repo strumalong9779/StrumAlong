@@ -1986,7 +1986,7 @@ function fillSongPicker() {
   const cur = store.get('song', null);
   $('song-pick').innerHTML =
     S.songs.map(x => `<option value="${esc(x.id)}">${esc(songName(x))}</option>`).join('') +
-    '<option disabled>──────────</option><option value="__hum">🎵 Hum a song…</option><option value="__add">📂 Add song…</option><option value="__listen">🎧 Make a Rock Out song…</option><option value="__manage">✏️ Manage songs…</option>';
+    '<option disabled>──────────</option><option value="__hum">🎵 Hum a song… (experimental)</option><option value="__add">📂 Add song…</option><option value="__listen">🎧 Make a Rock Out song…</option><option value="__manage">✏️ Manage songs…</option>';
   if (cur && S.songs.some(x => x.id === cur)) $('song-pick').value = cur;
 }
 // Manage songs: rename or delete any song.
