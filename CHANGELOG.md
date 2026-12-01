@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.18.1 — December 2026
+- **☝️ One-finger wonder now teaches as it plays.** Every strum *sounds* like the right chord (from your chord sheet, if you added one), whichever fret you hold, but the frets light exactly as usual and each strum is still *graded* on the fret you held. So it always sounds good while you practise getting to the right fret. In Follow me the song keeps moving and a wrong fret counts as a miss. (Replaces the 1.18.0 "hold fret 1" version.)
+
 ## 1.18.0 — December 2026
 - **☝️ One-finger wonder** (⚙ Settings, off by default). Party mode for the guitar: hold **fret 1** and strum, and the computer plays whatever chord the song needs at that moment (from your chord sheet, if you added one). Fret 1 lights in the colour of the chord that's due, and the chord card shows fret 1. Your timing is still scored. Works with Computer sound and Silent, in Follow me, Fixed tempo and Listen; other frets still play their own chords.
 
