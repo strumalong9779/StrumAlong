@@ -3,6 +3,14 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.21.1 — December 2026
+- **🎸 Make music from the go.** A first-time visitor opens on **Let It Be** in Rock Out, with ☝️ One-finger wonder on: press **Space** to start, then **Space** to strum along with the record. No instrument, no setup.
+- **Rock Out songs start in Fixed tempo** (the record sets the pace; Follow me can't make a record wait). Going back to an ordinary song puts back the mode you had. You can still pick another mode yourself.
+- **Rock Out songs have their own ☝️ One-finger wonder switch, on by default.** Turning it off on a Rock Out song doesn't change it for the other songs, and the other way round.
+- **The big chord card says what to press** when One-finger wonder is on.
+- **Fixed: the lane could scroll backwards** in Rock Out on 120 Hz screens while the video was paused or buffering. The lane now never moves backwards: if the video falls behind, the lane waits for it (only dragging the video's time bar back moves it back).
+- **Fixed: after clicking the video, Space paused the video** instead of strumming. StrumAlong now takes the keyboard back straight away; YouTube's own buttons still work.
+
 ## 1.21.0 — December 2026
 - **⌨️ No guitar, no keyboard, no problem.** With ☝️ One-finger wonder on (Computer sound or Silent), press **Space** while a song plays and the computer strums the chord that's due; **Shift+Space** is an up strum. You're graded on timing (on time / early / late in Fixed tempo), and in Follow me each press moves the song on. **Esc** stops the song. Space still starts the song, and with One-finger wonder off it's Play/Stop exactly as before. A hint under the sound buttons reminds you.
 

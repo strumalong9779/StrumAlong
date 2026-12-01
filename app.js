@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.21.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.21.1';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -52,7 +52,8 @@ const S = {
   tempo: store.get('tempo', 50),
   spb: [2, 4].includes(store.get('spb', 2)) ? store.get('spb', 2) : 2,
   melodyOn: store.get('melody', true), melody: [], melNext: 0,
-  oneFinger: store.get('oneFinger', false),   // ☝️ One-finger wonder: the computer always plays the chord that's due; your fret is still graded
+  oneFinger: store.get('oneFinger', false),
+  oneFingerRock: store.get('oneFingerRock', true),   // Rock Out songs have their own ☝️ switch, on unless you turn it off: press Space and play along   // ☝️ One-finger wonder: the computer always plays the chord that's due; your fret is still graded
   vocalsOn: store.get('vocals', true),          // play the song's recorded singer (song.vocal) in Listen / Fixed tempo
   voiceLevel: store.get('voiceLevel', 0.5),     // the singer's loudness relative to the guitar (Voice slider)
   band: store.get('band', 'auto'),               // Jam with the band: auto (the song's style) / folk / country / rock / off
@@ -205,7 +206,10 @@ function heldChord(want) {
 }
 // ☝️ One-finger wonder: whatever fret you hold, the computer plays the chord that's due (sound only);
 // the frets light and your strums are graded exactly as usual. Computer sound (or Silent), not Free play.
-function oneFingerOn() { return S.oneFinger && (S.sound === 'mac' || S.sound === 'silent') && S.mode !== 'free'; }
+// Rock Out songs use their own switch (on by default), other songs the usual one
+const isRock = () => !!(S.song && S.song.youtube && S.song.youtube.id);
+function oneFingerWanted() { return isRock() ? S.oneFingerRock : S.oneFinger; }
+function oneFingerOn() { return oneFingerWanted() && (S.sound === 'mac' || S.sound === 'silent') && S.mode !== 'free'; }
 function judgeChord(notes, want) {
   if (S.sound === 'finger') return identifyAny(notes);   // Natural: the real chord your fingers made
   if ((S.sound === 'mac' || S.sound === 'silent' || S.mode === 'free') && S.sound !== 'finger') { const hc = heldChord(want); if (hc) return hc; }
@@ -987,8 +991,9 @@ function renderNow() {
   $('now-card').style.background = `linear-gradient(90deg, ${col}33, #1b1e24 70%)`;
   const doneCount = S.slots.filter(s => s.res).length;
   $('now-sub').textContent = S.demo ? 'Listening — watch the frets and words' : !S.playing
-    ? (S.mode === 'follow' ? 'Strum to begin — the song waits for you' : 'Press Start — one bar count-in')
-    : `${f ? FRET_NAMES[f] + ' fret · ' : 'not set up in Easy Chord · '}${doneCount}/${S.slots.length}`;
+    ? (oneFingerOn() ? '⌨️ Press Space to start — then Space to strum along (Shift+Space = up, Esc = stop)'
+      : S.mode === 'follow' ? 'Strum to begin — the song waits for you' : 'Press Start — one bar count-in')
+    : `${oneFingerOn() ? '⌨️ Space = strum · ' : ''}${f ? FRET_NAMES[f] + ' fret · ' : 'not set up in Easy Chord · '}${doneCount}/${S.slots.length}`;
   const nc = nextChange(i);
   if (nc) {
     $('next-dot').style.background = chordColor(nc.chord);
@@ -1272,14 +1277,19 @@ function ytStop() { if (YTV.player && YTV.ready) YTV.player.pauseVideo(); }
 // Keep the song clock on the video's clock (corrects drift, buffering and seeking).
 function ytSync() {
   if (!ytSong() || !YTV.ready || !timed()) return;
-  const st = YTV.player.getPlayerState?.();
-  if (st !== YT.PlayerState.PLAYING) { S.t0 += 16; S.countInUntil = Math.max(S.countInUntil || 0, performance.now()); return; }   // hold while paused/buffering
+  const st = YTV.player.getPlayerState?.(), now = performance.now();
+  const dt = Math.min(250, now - (YTV.lastSync || now)); YTV.lastSync = now;   // real time since the last frame (60 or 120 Hz screens alike)
+  if (st !== YT.PlayerState.PLAYING) { S.t0 += dt; S.countInUntil = Math.max(S.countInUntil || 0, now); return; }   // hold while paused/buffering
   const rate = YTV.player.getPlaybackRate() || 1, vt = YTV.player.getCurrentTime();
   const tempo = ytLocalTempo(vt) * rate;
   if (Math.abs(S.tempo - tempo) > (S.song.youtube.beats ? 0.3 : 0.01)) { S.tempo = tempo; renderControls(); }
   const beat = ytBeatAt(vt);
-  const want = performance.now() - beat * beatMs();
-  if (Math.abs(want - S.t0) > 35) S.t0 = want;
+  const want = now - beat * beatMs();
+  // The lane never scrolls backwards: if the video is behind the clock, the lane waits for it
+  // (only a real jump back, like dragging the video's time bar, moves it back).
+  if (want - S.t0 > 3000) S.t0 = want;
+  else if (want - S.t0 > 35) S.t0 = Math.min(want, S.t0 + dt);
+  else if (S.t0 - want > 35) S.t0 = want;
 }
 
 function loop() {
@@ -1774,10 +1784,15 @@ function useSong(song) {
   vp.innerHTML = `<option value="all">All verses</option>` + song.verses.map((v, i) => `<option value="${i}">${v.name}</option>`).join('');
   if (S.verse !== 'all' && !song.verses[+S.verse]) S.verse = 'all';
   vp.value = String(S.verse);
+  if (song.youtube && song.youtube.id) { if (S.mode !== 'fixed') { S.modeBeforeRock = S.mode; S.mode = 'fixed'; } }
+  else if (S.modeBeforeRock) { if (S.mode === 'fixed') S.mode = S.modeBeforeRock; S.modeBeforeRock = null; }
+  if ($('one-finger')) $('one-finger').checked = oneFingerWanted();
   resetRun();
   applySongLayout();   // put this song's chords on the guitar's frets (if connected)
   ytShow();
+  if (typeof renderControls === 'function') renderControls();
 }
+const FIRST_SONG = 'let-it-be.json';   // what a first-time visitor sees: press Space and you're playing along with the record
 async function loadSongList() {
   try {
     const list = await (await fetch('songs/index.json', { cache: 'no-store' })).json();
@@ -1803,7 +1818,7 @@ async function loadSongList() {
   try { for (const x of savedImports()) if (validSong(x.song)) S.songs.push(x); } catch {}
   if (typeof addSheetEntries === 'function') addSheetEntries();   // Rock Out songs with your chord sheet
   fillSongPicker();
-  const want = store.get('song', null);
+  const want = store.get('song', null) || FIRST_SONG;
   const pick = S.songs.find(x => x.id === want) || S.songs[0];
   if (pick) { $('song-pick').value = pick.id; useSong(pick.song); }
   else $('now-sub').textContent = 'No songs found in the songs folder';
@@ -1873,7 +1888,7 @@ $('lights-btn').onclick = () => connectLights();
 $('mic-btn').onclick = () => MIC.on ? micStop() : micStart();
 renderMicChip();
 document.querySelectorAll('#mode-seg button').forEach(b => b.onclick = () => {
-  S.mode = b.dataset.mode; store.set('mode', S.mode); resetRun();
+  S.mode = b.dataset.mode; store.set('mode', S.mode); S.modeBeforeRock = null; resetRun();
 });
 $('app-ver').textContent = 'v' + APP_VERSION;
 document.querySelectorAll('#sound-seg button').forEach(b => b.onclick = () => {
@@ -1905,8 +1920,12 @@ $('voice-lvl').value = S.voiceLevel;
 $('voice-lvl').oninput = e => { S.voiceLevel = +e.target.value; store.set('voiceLevel', S.voiceLevel);
   if (S.voxGain) S.voxGain.gain.value = S.voiceLevel; else if (S.vox) S.vox.volume = Math.min(1, S.voiceLevel); };
 $('vol').oninput = e => { S.volume = +e.target.value; store.set('volume', S.volume); if (S.vol) S.vol.gain.value = S.volume; };
-$('one-finger').checked = S.oneFinger;
-$('one-finger').onchange = e => { S.oneFinger = e.target.checked; store.set('oneFinger', S.oneFinger); lastKey = ''; renderAll(); };
+$('one-finger').checked = oneFingerWanted();
+$('one-finger').onchange = e => {
+  if (isRock()) { S.oneFingerRock = e.target.checked; store.set('oneFingerRock', S.oneFingerRock); }
+  else { S.oneFinger = e.target.checked; store.set('oneFinger', S.oneFinger); }
+  lastKey = ''; renderAll();
+};
 $('melody').onchange = e => { S.melodyOn = e.target.checked; store.set('melody', S.melodyOn); if (S.melodyOn) loadSamples(); };
 $('vocals').onchange = e => { S.vocalsOn = e.target.checked; store.set('vocals', S.vocalsOn); if (S.vocalsOn) loadSamples(); renderControls(); };
 $('verse-pick').onchange = e => { S.verse = e.target.value; store.set('verse', S.verse); resetRun(); };
@@ -1919,6 +1938,12 @@ $('song-pick').onchange = e => {
   e.target.value = store.get('song', S.songs[0]?.id);   // the menu goes back to showing the current song
 };
 
+// Rock Out: clicking the video gives YouTube the keyboard, and then Space pauses the video instead of strumming.
+// Take the keyboard back straight away (YouTube's own buttons still work: the click has already happened).
+window.addEventListener('blur', () => setTimeout(() => {
+  const f = document.activeElement;
+  if (ytSong() && f && f.tagName === 'IFRAME' && f.closest('#yt-panel')) { f.blur(); window.focus(); }
+}, 0));
 window.addEventListener('keydown', e => {
   if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
   if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; if (!spaceStrum(e.shiftKey)) S.playing ? stop() : start(); }
