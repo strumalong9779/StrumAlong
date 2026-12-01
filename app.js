@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.21.1';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.22.0';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -53,7 +53,10 @@ const S = {
   spb: [2, 4].includes(store.get('spb', 2)) ? store.get('spb', 2) : 2,
   melodyOn: store.get('melody', true), melody: [], melNext: 0,
   oneFinger: store.get('oneFinger', false),
-  oneFingerRock: store.get('oneFingerRock', true),   // Rock Out songs have their own ☝️ switch, on unless you turn it off: press Space and play along   // ☝️ One-finger wonder: the computer always plays the chord that's due; your fret is still graded
+  oneFingerRock: store.get('oneFingerRock', true),
+  inst: store.get('inst', 'guitar'),             // 🎹 what the computer's chords sound like: 'guitar' or 'piano'
+  pianoStyle: store.get('pianoStyle', 'ballad'),  // piano pattern (comping): block / pulse / oompah / ballad / alberti / arp
+  pianoOut: store.get('pianoOut', 'kbd'),         // with a USB keyboard connected: 'kbd' = patterns play from its own speaker, 'computer' = from the computer   // Rock Out songs have their own ☝️ switch, on unless you turn it off: press Space and play along   // ☝️ One-finger wonder: the computer always plays the chord that's due; your fret is still graded
   vocalsOn: store.get('vocals', true),          // play the song's recorded singer (song.vocal) in Listen / Fixed tempo
   voiceLevel: store.get('voiceLevel', 0.5),     // the singer's loudness relative to the guitar (Voice slider)
   band: store.get('band', 'auto'),               // Jam with the band: auto (the song's style) / folk / country / rock / off
@@ -245,7 +248,7 @@ function onNote(note, vel, t, ch = -1) {
   }
   if (!pending) {
     if (t - lastStrumT < REFRACTORY_MS && !lastWasPick) return;     // tail end of the previous strum (not after a single pick)
-    pending = { t, notes: [], vels: [], want: wantedChord(t) };
+    pending = { t, notes: [], vels: [], want: wantedChord(t), kb: ch === -2 };
     lastStrumT = t;
     if (S.sound === 'mac') { const p = pending; setTimeout(() => macPlay(p), MAC_DECIDE_MS); }
   }
@@ -276,6 +279,7 @@ function finishStrum() {
 // ---------- Mac sound: a clean, even strum of the chord you meant ----------
 function macPlay(p) {
   if (S.sound !== 'mac' || !p.notes.length) return;
+  if (p.kb && S.inst === 'piano') return;   // a USB-keyboard key already started the piano pattern
   if (p.notes.length < MIN_STRUM_NOTES && pending === p) {
     // only one string so far — give it a few more ms, then play anyway if more arrive
     if (!p.waited) { p.waited = true; setTimeout(() => macPlay(p), MAC_DECIDE_MS); return; }
@@ -289,6 +293,7 @@ function macPlay(p) {
   playStyled(oneFingerOn() && p.want ? p.want : chord, dir, vel, p.t);   // ☝️ the sound is always the chord that's due
 }
 function strumChord(chord, dir, vel, when, top = 0) {
+  if (S.inst === 'piano') { pianoHit(chord, dir, vel, when); return; }
   if (!S.samples || !S.audio) return;
   let v = VOICINGS[chord] || voicing(chord);
   let strings = v.map((n, s) => ({ n, s })).filter(x => x.n != null);
@@ -408,6 +413,7 @@ function stylePlan(chord, dir, vel, t) {
   return ev.map(x => ({ t: performance.now() + x.k * e8, fn: x.fn }));
 }
 function playStyled(chord, dir, vel, t) {
+  if (S.inst === 'piano') { playPianoPattern(chord, dir, vel, t); return; }
   if (S.strumStyle === 'plain' || !S.samples || !S.audio) { strumChord(chord, dir, vel); return; }
   const ev = stylePlan(chord, dir, vel, t);
   S.stylePat = ev;              // replaces (cuts off) whatever was left of the last pattern
@@ -422,6 +428,152 @@ function styleTick() {
     e.fn(S.audio.currentTime + Math.max(0.003, (e.t - now) / 1000));
   }
 }
+// ---------- 🎹 Piano sound and piano patterns ("comping") ----------
+// The keyboard player's version of strum styles: you press once (a key, the Space bar or a strum) and the
+// piano fills the block with a pattern. Left hand = the bass (C2–B2), right hand = the chord (G3–F#4).
+// With a USB keyboard connected the notes go to the keyboard and play from its own speaker (MIDI channel 7,
+// piano tone), unless "play from: the computer" is picked. Piano sound: FluidR3 grand piano (CC BY 3.0).
+const PIANO_URLS = [
+  'sounds/acoustic_grand_piano-mp3.js',   // local copy, if present
+  'https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/acoustic_grand_piano-mp3.js',
+  'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/FluidR3_GM/acoustic_grand_piano-mp3.js',
+];
+const PIANO_CH = 7;
+async function loadPiano() {
+  if (S.pianoState === 'loading' || S.pianoState === 'ready') return;
+  ensureAudio(); if (!S.audio) return;
+  if (!S.master) await loadSamples();   // builds the mixer (and loads the guitar too)
+  S.pianoState = 'loading';
+  let text = null;
+  for (const u of PIANO_URLS) { try { const r = await fetch(u); if (r.ok) { text = await r.text(); break; } } catch {} }
+  if (!text) { S.pianoState = 'failed'; return; }
+  const re = /"([A-G]b?)(\d)":\s*"data:audio\/mp3;base64,([^"]+)"/g, out = {}, jobs = [];
+  let m;
+  while ((m = re.exec(text))) {
+    const midi = FLATS.indexOf(m[1]) + 12 * (+m[2] + 1);
+    if (midi < 28 || midi > 96) continue;
+    const b64 = m[3];
+    jobs.push((async () => {
+      const bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      try { out[midi] = await S.audio.decodeAudioData(bytes.buffer); } catch {}
+    })());
+  }
+  await Promise.all(jobs);
+  S.pianoSamples = out; S.pianoState = Object.keys(out).length ? 'ready' : 'failed';
+}
+const pianoToKbd = () => S.pianoOut !== 'computer' && typeof KL !== 'undefined' && !!KL.out;
+function pianoNote(midi, at, level, dur) {
+  if (!S.audio) return;
+  if (pianoToKbd()) {   // the USB keyboard plays it, from its own speaker
+    const out = KL.out;
+    if (KL.pianoToneFor !== out) {   // piano tone on our channel, once per keyboard
+      try { out.send([0xB0 | (PIANO_CH - 1), 0, 0]); out.send([0xB0 | (PIANO_CH - 1), 32, 0]); out.send([0xC0 | (PIANO_CH - 1), 0]); out.send([0xB0 | (PIANO_CH - 1), 7, 112]); } catch {}
+      KL.pianoToneFor = out;
+    }
+    const on = performance.now() + Math.max(0, (at - S.audio.currentTime) * 1000), v = Math.max(20, Math.min(127, Math.round(level * 140)));
+    const tok = ((KL.pianoTok ||= {})[midi] = (KL.pianoTok[midi] || 0) + 1);
+    try { out.send([0x90 | (PIANO_CH - 1), midi, v], on); } catch {}
+    setTimeout(() => { if (KL.pianoTok[midi] === tok) try { out.send([0x80 | (PIANO_CH - 1), midi, 0]); } catch {} }, on - performance.now() + dur * 1000);
+    return;
+  }
+  if (S.pianoState !== 'ready') { loadPiano(); return; }
+  let smp = null;
+  for (let d = 0; d <= 3 && !smp; d++) for (const x of [midi - d, midi + d]) if (S.pianoSamples[x]) { smp = { midi: x, buf: S.pianoSamples[x] }; break; }
+  if (!smp || !S.master) return;
+  const src = S.audio.createBufferSource(), g = S.audio.createGain();
+  src.buffer = smp.buf; src.playbackRate.value = Math.pow(2, (midi - smp.midi) / 12);
+  g.gain.setValueAtTime(level, at); g.gain.setTargetAtTime(0, at + dur, 0.09);
+  src.connect(g).connect(S.master); src.start(at); src.stop(at + dur + 0.6);
+}
+function pianoVoicing(chord) {
+  if (!chord) return null;
+  const [main, bass] = String(chord).split('/');
+  const p = chordPCs(main.trim()); if (!p) return null;
+  const b = bass && chordPCs(bass.trim()) ? chordPCs(bass.trim()).root : p.root;
+  const B = 36 + b;                                                        // left hand, C2–B2
+  const rh = p.pcs.map(pc => 55 + ((pc - 7 + 12) % 12)).sort((x, y) => x - y);   // right hand, G3–F#4
+  const fifth = p.pcs.includes((p.root + 7) % 12) ? 36 + ((p.root + 7) % 12) + (((p.root + 7) % 12) < b ? 12 : 0) : B + 12;
+  return { bass: B, fifth: fifth === B ? B + 12 : fifth, rh };
+}
+// Listen / backing: the song's own strum pattern played as short piano chords
+function pianoHit(chord, dir, vel, when) {
+  ensureAudio(); if (!S.audio) return;
+  const pv = pianoVoicing(chord); if (!pv) return;
+  const at = when ?? (S.audio.currentTime + 0.005), lv = (0.42 + 0.3 * Math.min(1, vel / 100)) * (dir === 'up' ? 0.8 : 1);
+  if (dir !== 'up') pianoNote(pv.bass, at, lv * 1.05, 0.45);
+  pv.rh.forEach((n, i) => pianoNote(n, at + i * 0.004, lv * 0.85, 0.32));
+}
+const PIANO_STYLES = { block: 'Block chords', pulse: 'Rock pulse', oompah: 'Oom-pah', ballad: 'Ballad', alberti: 'Alberti', arp: 'Arpeggio' };
+function pianoPlan(chord, dir, vel, t) {
+  const pv = pianoVoicing(chord); if (!pv) return [];
+  const st = PIANO_STYLES[S.pianoStyle] ? S.pianoStyle : 'block', T = blockMs(t);
+  const beats = S.slotBeats || (S.song?.beatsPerBar || 4) / S.spb, bpb = S.song?.beatsPerBar || 4;
+  const base = Math.max(2, Math.round(beats * 2)); let mul = 1;
+  while (T / (base * mul) > 380 && mul < 4) mul *= 2;
+  const E = base * mul, e8 = T / E, sec = k => k * e8 / 1000;
+  const f = 0.75 + 0.4 * Math.min(1, vel / 100);
+  const flip = (S.pianoFlip = !S.pianoFlip);
+  const { bass, fifth, rh } = pv, top = rh[0] + 12, ev = [];
+  const note = (k, n, lvl, durK) => ev.push({ k, fn: at => pianoNote(n, at, lvl * f, sec(durK)) });
+  const chordAt = (k, lvl, durK) => rh.forEach((n, i) => ev.push({ k, fn: at => pianoNote(n, at + i * 0.003, lvl * f, sec(durK)) }));
+  if (st === 'block') { note(0, bass, 0.62, E); chordAt(0, 0.5, E); }
+  else if (st === 'pulse') {          // rock piano: chord on every eighth, bass on the beats, accents on the beat
+    for (let kk = 0; kk < base; kk++) {
+      const k = kk * mul, onBeat = kk % 2 === 0;
+      if (onBeat) note(k, (kk / 2) % 2 === 0 ? bass : bass + 12, 0.6, 2 * mul * 0.95);
+      chordAt(k, onBeat ? 0.48 : 0.34, mul * 0.8);
+    }
+  } else if (st === 'oompah') {       // bass – chord – bass – chord (waltz: bass – chord – chord)
+    for (let j = 0; j < beats; j++) {
+      const k = j * 2 * mul, bassBeat = bpb === 3 ? j % 3 === 0 : j % 2 === 0;
+      if (bassBeat) note(k, (j % 4 === 0) === flip ? bass : fifth, 0.62, 1.8 * mul);
+      else chordAt(k, 0.42, 1.5 * mul);
+    }
+    if (beats < 2) { note(0, bass, 0.6, E); chordAt(Math.max(1, mul), 0.42, E - mul); }
+  } else if (st === 'ballad') {       // held bass, chord on the beat, the chord's notes rolling in eighths
+    note(0, bass, 0.6, E); if (beats >= 2) note(Math.round(base / 2) * mul, bass + 12, 0.36, E / 2);
+    const roll = [rh[1], rh[2] ?? rh[1], top, rh[2] ?? rh[1]];
+    for (let kk = 0; kk < base; kk++) {
+      const k = kk * mul;
+      if (kk === 0) chordAt(0, 0.5, 2 * mul);
+      else if (kk % 4 === 0) chordAt(k, 0.4, 2 * mul);
+      else note(k, roll[(kk - 1) % roll.length], 0.34, 1.6 * mul);
+    }
+  } else if (st === 'alberti') {      // right hand low – high – middle – high, left hand holds the bass
+    note(0, bass, 0.58, E);
+    const seq = [rh[0], rh[rh.length - 1], rh[1] ?? rh[0], rh[rh.length - 1]];
+    for (let k = 0; k < E; k++) note(k, seq[k % 4], k % 4 === 0 ? 0.42 : 0.33, 1.2);
+  } else if (st === 'arp') {          // the chord rippling up and back down
+    const up = [bass, bass + 7 <= rh[0] - 3 ? bass + 7 : bass + 12, ...rh, top];
+    const seq = up.concat(up.slice(1, -1).reverse());
+    for (let k = 0; k < E; k++) note(k, seq[k % seq.length], k === 0 ? 0.6 : 0.4, 2.2);
+  }
+  // Shift+Space / up strum: a fill — the bass walks into the next chord over the last eighths
+  if (dir === 'up') {
+    const nx = pianoVoicing(nextChordFor(t));
+    let walk = [];
+    if (nx && nx.bass !== bass) {
+      let b = nx.bass; while (b - bass > 6) b -= 12; while (bass - b > 6) b += 12;
+      const scale = songScale(), step = b > bass ? 1 : -1;
+      for (let n = bass + step; n !== b; n += step) if (scale.has(((n % 12) + 12) % 12)) walk.push(n);
+      walk = walk.slice(-2);
+    }
+    const from = E - Math.max(walk.length, 2) * mul;
+    for (let i = ev.length - 1; i >= 0; i--) if (ev[i].k >= from && ev[i].k > 0) ev.splice(i, 1);
+    if (walk.length) walk.forEach((n, i) => note(E - (walk.length - i) * mul, n, 0.6, mul * 0.9));
+    else [rh[0], rh[1] ?? rh[0], rh[2] ?? top, top].forEach((n, i) => note(from + i * mul / 2, n, 0.42, mul * 0.6));   // no change coming: a little run up
+  }
+  return ev.sort((a, b) => a.k - b.k).map(x => ({ t: performance.now() + x.k * e8, fn: x.fn }));
+}
+function playPianoPattern(chord, dir, vel, t) {
+  ensureAudio(); if (!S.audio) return;
+  if (!pianoToKbd() && S.pianoState !== 'ready') loadPiano();
+  S.stylePat = pianoPlan(chord, dir, vel, t);   // replaces (cuts off) whatever was left of the last pattern
+  styleTick();
+  if (!S.styleTimer) S.styleTimer = setInterval(styleTick, STYLE_TICK_MS);
+}
+window.playPianoPattern = playPianoPattern;
 // Finger mode: like a real guitar — play exactly the note each string reports, right away;
 // a new note on a string cuts off that string's previous note.
 function playFinger(midi, vel, ch) {
@@ -429,6 +581,7 @@ function playFinger(midi, vel, ch) {
   playNote('s' + (ch >= 0 ? ch : midi), midi, S.audio.currentTime + 0.002, 0.45 + 0.45 * Math.min(1, vel / 110));
 }
 function playPick(midi, vel) {
+  if (S.inst === 'piano') { ensureAudio(); if (S.audio) pianoNote(midi, S.audio.currentTime + 0.003, 0.5 + 0.35 * Math.min(1, vel / 100), 0.9); return; }
   if (!S.samples || !S.audio) return;
   playNote('pick' + midi, midi, S.audio.currentTime + 0.003, 0.6 + 0.35 * Math.min(1, vel / 100));
 }
@@ -604,7 +757,9 @@ async function listen() {
   resetRun();
   if (!ytSong()) {
     await loadSamples();
-    if (S.samplesState !== 'ready') { showMsg('No guitar sound', 1500); return; }
+    if (S.inst === 'piano' && !pianoToKbd()) await loadPiano();
+    const ok = S.inst === 'piano' ? (pianoToKbd() || S.pianoState === 'ready') : S.samplesState === 'ready';
+    if (!ok) { showMsg(S.inst === 'piano' ? 'No piano sound' : 'No guitar sound', 1500); return; }
   }
   S.demo = true; S.playing = true; S.demoTick = 0;
   anchorClock(); ytStart();
@@ -692,7 +847,7 @@ function playBass(chord, alt, at, vel) {
   playNote('bass', alt ? (v[1] ?? v[0] + 7) : v[0], at, 0.5 + 0.35 * Math.min(1, vel / 100));
 }
 function scheduleDemo() {
-  if (!backingOn() || !S.playing || !S.audio || !S.samples || !S.slots.length) return;
+  if (!backingOn() || !S.playing || !S.audio || (!S.samples && S.inst !== 'piano') || !S.slots.length) return;
   const now = performance.now(), bm = beatMs(), pat = songPattern(), bpb = S.song.beatsPerBar || 4;
   const endBeat = S.slots[S.slots.length - 1].beat + (S.slotBeats || 1);
   while ((S.demoTick || 0) < endBeat * 2) {
@@ -1911,6 +2066,13 @@ $('band').value = S.band;
 $('band').onchange = e => { S.band = e.target.value; store.set('band', S.band); if (bandOn()) { loadSamples(); loadBass(); } renderControls(); };
 $('band-lvl').value = S.bandLevel;
 $('band-lvl').oninput = e => { S.bandLevel = +e.target.value; store.set('bandLevel', S.bandLevel); if (S.bandGain) S.bandGain.gain.value = S.bandLevel; };
+$('inst').value = S.inst; $('piano-style').value = S.pianoStyle; $('piano-out').value = S.pianoOut;
+const showInst = () => { $('piano-style-row').classList.toggle('hidden', S.inst !== 'piano'); $('strum-style-row').classList.toggle('hidden', S.inst === 'piano'); };
+showInst();
+$('inst').onchange = e => { S.inst = e.target.value; store.set('inst', S.inst); S.stylePat = null; showInst(); if (S.inst === 'piano') loadPiano(); };
+$('piano-style').onchange = e => { S.pianoStyle = e.target.value; store.set('pianoStyle', S.pianoStyle); S.stylePat = null; };
+$('piano-out').onchange = e => { S.pianoOut = e.target.value; store.set('pianoOut', S.pianoOut); };
+if (S.inst === 'piano') window.addEventListener('pointerdown', () => loadPiano(), { once: true });
 $('strum-style').value = S.strumStyle;
 $('strum-style').onchange = e => { S.strumStyle = e.target.value; store.set('strumStyle', S.strumStyle); S.stylePat = null; };
 $('strum-level').onchange = e => { S.strumLevel = e.target.value; store.set('strumLevel', S.strumLevel); };

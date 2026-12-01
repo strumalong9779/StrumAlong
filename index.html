@@ -261,12 +261,15 @@
         <label class="ctl" title="Which chords go on the guitar's 7 frets: just this song's chords (frets 1–4 or so), or all 7 chords of the song's key like AeroBand's own layout">Fret layout
         <select id="fret-layout"><option value="song">Song chords</option><option value="key">Full key (7)</option></select>
       </label>
-        <label class="ctl" title="Computer sound only: you strum once and the computer plays a pattern until the next block. An up-strum ends it with a bass walk into the next chord.">Strum style
+        <label class="ctl" id="strum-style-row" title="Computer sound, guitar: you strum once and the computer plays a pattern until the next block. An up-strum ends it with a bass walk into the next chord. (With the piano sound, see Piano pattern.)">Strum style
         <select id="strum-style"><option value="plain">Plain strum</option><option value="boom">Boom-chuck</option><option value="rock8">Rock 8ths (power chords)</option><option value="poprock">Pop-rock (D DU UDU)</option><option value="pick">Fingerpick</option><option value="arp">Arpeggio</option></select>
       </label>
         <div class="tools"><button id="chord-reset-btn" title="Put the guitar back the way it came: factory chords on the frets (C Dm Em F G Am Bdim), Easy Chord on, its own light colours. Then disconnects. Do this before going back to the AeroBand app.">↺ Chord reset &amp; disconnect</button></div>
       </div>
       <div class="set-sec hidden" id="set-keys">
+        <label class="ctl" title="With the 🎹 Piano chord sound and a USB keyboard connected, the piano patterns play from the keyboard's own speaker. Pick Computer to hear them from the computer instead.">Piano plays from
+        <select id="piano-out"><option value="kbd">The keyboard</option><option value="computer">The computer</option></select>
+      </label>
         <label class="ctl" title="Show a keyboard with the keys for the chord to play now (filled) and the next chord (dots). For keyboard and piano players.">🎹 Keyboard view
         <input type="checkbox" id="kbd-on">
       </label>
@@ -286,6 +289,12 @@
       </div>
       <h3>For every instrument</h3>
       <div class="set-sec">
+        <label class="ctl" title="What the computer's chords sound like: a strummed guitar or a piano. Works with any way of playing: the Space bar, the guitar, a USB keyboard or the microphone.">Chord sound
+        <select id="inst"><option value="guitar">🎸 Guitar</option><option value="piano">🎹 Piano</option></select>
+      </label>
+        <label class="ctl hidden" id="piano-style-row" title="Piano sound: you press once (a key, the Space bar or a strum) and the piano plays a pattern until the next block. Shift+Space or an up-strum ends it with a fill into the next chord.">Piano pattern
+        <select id="piano-style"><option value="block">Block chords</option><option value="pulse">Rock pulse</option><option value="oompah">Oom-pah</option><option value="ballad">Ballad</option><option value="alberti">Alberti</option><option value="arp">Arpeggio</option></select>
+      </label>
         <label class="ctl" title="Everything you play sounds like the right chord (from your chord sheet, if you added one). Guitar: whichever fret you hold, it plays the chord that's due (Computer sound or Silent). USB keyboard: any key makes the keyboard play the chord that's due. You are still graded on what you played (the right fret, or the chord's root key). In Follow me the song keeps moving. No instrument? While a song plays, press Space to strum the chord (Shift+Space = up strum) and you're graded on timing; Esc stops.">☝️ One-finger wonder
         <input type="checkbox" id="one-finger">
       </label>

@@ -3,6 +3,12 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.22.0 — December 2026
+- **🎹 Piano sound.** ⚙ Settings → For every instrument → **Chord sound**: 🎸 Guitar (as before) or 🎹 Piano. Works however you play: Space bar, guitar, USB keyboard or microphone. Listen plays the song on the piano too.
+- **🎹 Piano patterns** (the keyboard player's version of strum styles, known as comping): press once and the piano fills the block. **Block chords**, **Rock pulse** (chord on every eighth, bass on the beat), **Oom-pah** (bass, chord, bass, chord; a waltz in 3/4), **Ballad** (held bass, chord on the beat, its notes rolling in eighths), **Alberti** (low, high, middle, high) and **Arpeggio** (up and back). Press harder, play louder. **Shift+Space** (or an up-strum) ends the block with a fill: the bass walks into the next chord.
+- **On a USB keyboard** (Casio LK-S250 tested): with the piano sound, your one-finger or 1-key chord key starts the pattern, and it plays from **the keyboard's own speaker** (MIDI channel 7, piano tone). ⚙ Settings → 🎹 Keyboard → **Piano plays from** → The computer, if you'd rather. The Space bar plays through the keyboard too when it's connected.
+- Guitar sound and strum styles are unchanged.
+
 ## 1.21.1 — December 2026
 - **🎸 Make music from the go.** A first-time visitor opens on **Let It Be** in Rock Out, with ☝️ One-finger wonder on: press **Space** to start, then **Space** to strum along with the record. No instrument, no setup.
 - **Rock Out songs start in Fixed tempo** (the record sets the pace; Follow me can't make a record wait). Going back to an ordinary song puts back the mode you had. You can still pick another mode yourself.

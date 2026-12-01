@@ -74,12 +74,17 @@ function klEasyKey(note, vel, on) {
   if (!one && (!rootKey || note >= 60)) return;             // 1-key chords: only the lit root key (below middle C) makes the chord
   if (KL.held.has(note)) return;
   const ns = now.pcs.map(pc => 60 + pc);                    // the chord from middle C up; your own key is the bass
-  KL.held.set(note, ns);
-  if (KL.out) for (const n of ns) { try { KL.out.send([0x90 | (KL_PLAY_CH - 1), n, Math.max(40, vel)]); } catch {} }
   const t = performance.now();
+  if (S.inst === 'piano') {                                 // 🎹 piano sound: the key starts a piano pattern instead of a held chord
+    KL.held.set(note, []);
+    playPianoPattern(now.name, 'down', vel, t);
+  } else {
+    KL.held.set(note, ns);
+    if (KL.out) for (const n of ns) { try { KL.out.send([0x90 | (KL_PLAY_CH - 1), n, Math.max(40, vel)]); } catch {} }
+  }
   // what StrumAlong scores: the chord that's due if you hit its root, otherwise the major chord on the key you pressed
   const judged = rootKey ? ns : [0, 4, 7].map(i => note + i);
-  judged.forEach(n => setTimeout(() => onNote(n, vel, t), 0));
+  judged.forEach(n => setTimeout(() => onNote(n, vel, t, -2), 0));   // -2: from a keyboard key (the sound is already taken care of)
 }
 function klPick() {
   if (!KL.access) return null;
@@ -116,7 +121,7 @@ function klRelight() {
 // notes the keyboard might echo back on the light channels are not your playing
 function klEcho(ch, d) {
   if (!KL.on && !KL.easy && !kbOneFinger()) return false;
-  if (ch === KL.rch - 1 || ch === KL.lch - 1 || ch === KL_PLAY_CH - 1) return true;
+  if (ch === KL.rch - 1 || ch === KL.lch - 1 || ch === KL_PLAY_CH - 1 || ch === 6) return true;   // 6 = channel 7, piano patterns
   if ((KL.easy || kbOneFinger()) && d) { const st = d[0] & 0xf0; if (st === 0x90 && d[2] > 0) klEasyKey(d[1], d[2], true); else if (st === 0x80 || st === 0x90) klEasyKey(d[1], 0, false); }
   clearTimeout(KL.relightT); KL.relightT = setTimeout(klRelight, 350);   // you played: light the chord again once you let go
   return false;
