@@ -1,9 +1,11 @@
 # StrumAlong
 
-**Version 1.24.0** (December 2026) · see `CHANGELOG.md`
+**Version 1.25.0** (December 2026) · see `CHANGELOG.md`
 
 *Unofficial project, free and as-is: use at your own risk. See the [Disclaimer](#disclaimer) at the bottom.*
 
+> **🎵 New in 1.25: Hum a song.** Pick **🎵 Hum a song…** in the song menu and hum any tune along to a click. StrumAlong hears your notes, finds the key, writes simple chords under them (click any chord to change it, or 🎲 for other chords) and saves it as a song you can play, sing and record. Nobody needs to be a composer to make original music.
+>
 > **🎚 New in 1.24: the Studio. Make your own track.** Press **🎚 Studio** next to Start. Record what you play (guitar or piano: strum styles, piano patterns, a USB keyboard), then your voice (in tune with the singing corrector), each one playing along while you record the next. Set a volume for each track, and save the mix as an **MP3** or WAV. Everything stays in your browser.
 >
 > **👂 New in 1.23 (experimental): play along with music from any app.** In a Rock Out song, pick **Music from → 🔊 Another app**, click **👂 Listen & lock**, then press play in Spotify, Apple Music, on a CD or a record. StrumAlong locks on the first sound and keeps the lane in step by listening. Start mid-song, pause, skip: it follows. Nothing is ever recorded. Please read the [Terms of use](#terms-of-use).
@@ -119,6 +121,7 @@ These terms cover using the StrumAlong app (the hosted site and the app files) a
 
 - **Use legitimate music sources only.** Play music you have a legitimate right to play: your own paid or free subscription used within its terms (for example Spotify or Apple Music), music you have bought, your own CDs or records, or the artist's official upload on YouTube. Using StrumAlong with pirated, ripped or otherwise unlawful copies is not permitted under these terms.
 - **You are responsible for how you use it.** Follow the terms of the music services and devices you use, including their personal, non-commercial use limits. StrumAlong is for personal practice and enjoyment.
+- **Hummed songs.** A tune you make up and hum is yours. If you hum someone else's song, the melody is still theirs: fine for your own fun, but not yours to publish or share as your own.
 - **Your recordings.** What you record in the 🎚 Studio is yours and stays on your computer. Recordings of the built-in folk songs (public domain) are yours to share. A recording of a song someone else wrote is a cover: fine for personal use, but sharing it publicly can need permission or a licence from the song's owners, and getting it is up to you. The Studio never records the original record.
 - **Don't use it to get around anything.** Don't use StrumAlong to record, copy, download or redistribute music, or to get around ads, copy protection or a service's rules.
 - **Using StrumAlong in breach of these terms means you are not permitted to use it.**

@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.24.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.25.0';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -1986,7 +1986,7 @@ function fillSongPicker() {
   const cur = store.get('song', null);
   $('song-pick').innerHTML =
     S.songs.map(x => `<option value="${esc(x.id)}">${esc(songName(x))}</option>`).join('') +
-    '<option disabled>──────────</option><option value="__add">📂 Add song…</option><option value="__listen">🎧 Make a Rock Out song…</option><option value="__manage">✏️ Manage songs…</option>';
+    '<option disabled>──────────</option><option value="__hum">🎵 Hum a song…</option><option value="__add">📂 Add song…</option><option value="__listen">🎧 Make a Rock Out song…</option><option value="__manage">✏️ Manage songs…</option>';
   if (cur && S.songs.some(x => x.id === cur)) $('song-pick').value = cur;
 }
 // Manage songs: rename or delete any song.
@@ -2095,6 +2095,7 @@ $('song-pick').onchange = e => {
   const v = e.target.value;
   if (v === '__add') $('add-song-file').click();
   else if (v === '__listen') window.open('listener/', '_blank');
+  else if (v === '__hum') { if (typeof openHum === 'function') openHum(); }
   else if (v === '__manage') openManage();
   else { const x = S.songs.find(s => s.id === v); if (x) { store.set('song', x.id); useSong(x.song); } return; }
   e.target.value = store.get('song', S.songs[0]?.id);   // the menu goes back to showing the current song

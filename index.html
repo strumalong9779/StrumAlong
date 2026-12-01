@@ -220,6 +220,17 @@
   #ext-listen.on { background: #2a7; color: #fff; }
   #ext-box a { color: #8ab4ff; }
   #ext-pick { font-size: 13px; margin-top: 6px; } #ext-pick button { margin: 3px 2px; }
+
+  #hum-panel { position:fixed; inset:0; background:#000a; z-index:200; display:flex; align-items:center; justify-content:center; }
+  #hum-panel.hidden { display:none; }
+  #hum-panel .hum-card { background:var(--panel); border:1px solid #3a404b; border-radius:14px; padding:18px 20px; width:min(1000px, 94vw); max-height:92vh; overflow:auto; display:flex; flex-direction:column; gap:12px; color:var(--dim); font-size:14px; box-shadow:0 16px 48px #000c; }
+  #hum-panel b { color:var(--fg); } #hum-panel .row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  #hum-panel label { display:flex; align-items:center; gap:6px; }
+  #hum-roll { width:100%; height:200px; background:#15181d; border-radius:10px; }
+  #hum-chords { display:grid; gap:4px; } #hum-chords select { font-size:15px; font-weight:700; padding:4px; }
+  #hum-go.rec { background:#c0392b; border-color:#c0392b; } #hum-msg { color:var(--fg); min-height:20px; }
+  #hum-title { background:#1b1e24; color:var(--fg); border:1px solid #3a404b; border-radius:6px; padding:4px 8px; width:200px; }
+  .hum-small, .hum-tip { font-size:12px; }
 </style>
 </head>
 <body>
@@ -457,9 +468,35 @@
 </dialog>
 <div id="msg" class="hidden"></div>
 <div id="drop" class="hidden">Drop a chord sheet, ChordPro, lyrics or song file</div>
+<div id="hum-panel" class="hidden">
+  <div class="hum-card">
+    <div class="row"><b style="font-size:18px">🎵 Hum a song</b><span>· anyone can write a song</span><button id="hum-close" type="button" style="margin-left:auto">✕</button></div>
+    <div class="row hum-set">
+      <label>Tempo <input id="hum-tempo" type="range" min="60" max="140" step="2"> <span id="hum-tempo-v"></span> BPM</label>
+      <label>Bars <select id="hum-bars"><option>4</option><option>8</option><option>16</option></select></label>
+      <label>Time <select id="hum-bpb"><option value="4">4/4</option><option value="3">3/4 (waltz)</option></select></label>
+      <label>Chords <select id="hum-per"><option value="1">one per bar</option><option value="2">two per bar</option></select></label>
+      <button id="hum-go" type="button" class="primary">⏺ Hum</button>
+    </div>
+    <div id="hum-msg"></div>
+    <canvas id="hum-roll"></canvas>
+    <div id="hum-result" class="hidden">
+      <div id="hum-chords"></div>
+      <div class="row"><label>Key <select id="hum-key"></select></label>
+        <button id="hum-dice" type="button" title="Other chords that also fit your tune">🎲 Other chords</button>
+        <button id="hum-play" type="button" class="primary">▶ Hear it</button>
+        <span class="hum-tip">Click a chord to change it (best fits first).</span></div>
+      <div class="row"><label>Name <input id="hum-title" maxlength="40"></label>
+        <label title="Keep your humming as a 🎤 track in the 🎚 Studio for this song"><input type="checkbox" id="hum-keep"> keep my humming as a Studio track</label>
+        <button id="hum-save" type="button" class="primary">💾 Save as a song</button></div>
+      <div class="hum-small">Saved songs are yours: play along, sing it with the 🎙 singing corrector, add words with 📋 Add a chord sheet, record it in the 🎚 Studio and save an MP3. A tune you made up is yours to share. If you hum someone else's song, the tune is still theirs: fine to play with, but not yours to publish.</div>
+    </div>
+    <div class="hum-small">The microphone is used only while you hum. Your humming stays in this browser, and only if you keep it as a Studio track.</div>
+  </div>
+</div>
 <script>
   // Always load the newest code (otherwise Chrome may reuse a stale cached copy).
-  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js', 'studio.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js', 'studio.js', 'hum.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <!-- Anonymous visit count (GoatCounter: no cookies, nothing personal). Not counted when run from your own computer. -->
 <script data-goatcounter="https://strumalong.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
