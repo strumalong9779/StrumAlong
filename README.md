@@ -1,9 +1,11 @@
 # StrumAlong
 
-**Version 1.23.0** (December 2026) · see `CHANGELOG.md`
+**Version 1.24.0** (December 2026) · see `CHANGELOG.md`
 
 *Unofficial project, free and as-is: use at your own risk. See the [Disclaimer](#disclaimer) at the bottom.*
 
+> **🎚 New in 1.24: the Studio. Make your own track.** Press **🎚 Studio** next to Start. Record what you play (guitar or piano: strum styles, piano patterns, a USB keyboard), then your voice (in tune with the singing corrector), each one playing along while you record the next. Set a volume for each track, and save the mix as an **MP3** or WAV. Everything stays in your browser.
+>
 > **👂 New in 1.23 (experimental): play along with music from any app.** In a Rock Out song, pick **Music from → 🔊 Another app**, click **👂 Listen & lock**, then press play in Spotify, Apple Music, on a CD or a record. StrumAlong locks on the first sound and keeps the lane in step by listening. Start mid-song, pause, skip: it follows. Nothing is ever recorded. Please read the [Terms of use](#terms-of-use).
 >
 > **🎙 New in 1.14 (experimental): the singing corrector.** Sing along into your computer's microphone and hear yourself in tune in your headphones. You set the key (StrumAlong shows the key the chords suggest, and warns you when the song is about to change key); change it any time with ▲▼, the [ ] keys, Page Up / Page Down, a foot pedal or a thumbs up / down. Nothing is recorded.
@@ -57,13 +59,14 @@ It gets you playing real songs from your very first strum. It shows the chords a
 ## Credits
 
 - Written with **Claude Opus 5.5** (Anthropic's AI), at the direction of, and tested by, the project's author, Greg.
+- MP3 saving: **LAME** via lamejs (https://github.com/zhuker/lamejs, https://lame.sourceforge.io/), LGPL-3.0, shipped unmodified as the separate file `vendor/lame.min.js` with its licence in `vendor/lame-LICENSE.txt`. It is loaded only when you save an MP3.
 - Guitar, piano and bass sounds: FluidR3_GM soundfont by Frank Wen, CC BY 3.0, served by gleitz/midi-js-soundfonts. Drums are synthesized in the browser.
 - **Rock Out** songs play the artist's own official video through YouTube's standard player; StrumAlong stores only the chord names and their timing, worked out by ear. No recording is copied or hosted here.
 - Built-in songs are traditional, public-domain tunes.
 - The Listener's beat finding follows published research: tempo by comb filtering (E. Scheirer, *Tempo and beat analysis of acoustic musical signals*, 1998) and beat tracking by dynamic programming (D. Ellis, *Beat Tracking by Dynamic Programming*, 2007). 🎤 Any instrument hears chords with the method of A. Klapuri (*Multiple fundamental frequency estimation based on harmonicity and spectral smoothness*, 2003). The 🎙 singing corrector finds your pitch with YIN (A. de Cheveigné and H. Kawahara, *YIN, a fundamental frequency estimator for speech and music*, 2002) and moves it with pitch-synchronous overlap-add (E. Moulines and F. Charpentier, *Pitch-synchronous waveform processing techniques for text-to-speech synthesis using diphones*, 1990). The key is always set by you, never worked out automatically while you sing. The optional 👍 / 👎 reader is Google's MediaPipe Gesture Recognizer (Apache 2.0).
 - The song vocals are sung by **TIGER DS**, a free AI singing voice by tigermeat (licence CC BY-NC-ND 4.0 with Commons Clause: free for non-commercial use), rendered with **OpenUtau** (free, MIT licence). The vocal recordings (`songs/vocals/*.mp3`) are not covered by StrumAlong's MIT licence: share them only non-commercially, with this credit.
 
-**Privacy:** StrumAlong keeps your settings in your own browser and never records sound. Details: [Privacy & Terms](PRIVACY.md).
+**Privacy:** StrumAlong keeps your settings in your own browser and records sound only when you press ⏺ in the 🎚 Studio; those recordings stay in your browser too. Details: [Privacy & Terms](PRIVACY.md).
 
 ## Not affiliated
 
@@ -116,6 +119,7 @@ These terms cover using the StrumAlong app (the hosted site and the app files) a
 
 - **Use legitimate music sources only.** Play music you have a legitimate right to play: your own paid or free subscription used within its terms (for example Spotify or Apple Music), music you have bought, your own CDs or records, or the artist's official upload on YouTube. Using StrumAlong with pirated, ripped or otherwise unlawful copies is not permitted under these terms.
 - **You are responsible for how you use it.** Follow the terms of the music services and devices you use, including their personal, non-commercial use limits. StrumAlong is for personal practice and enjoyment.
+- **Your recordings.** What you record in the 🎚 Studio is yours and stays on your computer. Recordings of the built-in folk songs (public domain) are yours to share. A recording of a song someone else wrote is a cover: fine for personal use, but sharing it publicly can need permission or a licence from the song's owners, and getting it is up to you. The Studio never records the original record.
 - **Don't use it to get around anything.** Don't use StrumAlong to record, copy, download or redistribute music, or to get around ads, copy protection or a service's rules.
 - **Using StrumAlong in breach of these terms means you are not permitted to use it.**
 

@@ -184,6 +184,16 @@
   #sing-panel { position:absolute; right:0; top:calc(100% + 10px); z-index:55; background:var(--panel); border:1px solid #3a404b;
     border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:11px; width:360px; box-shadow:0 12px 32px #000a; font-size:13px; color:var(--dim); }
   #sing-panel b { color:var(--fg); }
+  #studio-panel { position:absolute; left:0; top:calc(100% + 10px); z-index:56; background:var(--panel); border:1px solid #3a404b;
+    border-radius:12px; padding:14px 16px; display:flex; flex-direction:column; gap:10px; width:640px; max-width:calc(100vw - 24px); box-shadow:0 12px 32px #000a; font-size:13px; color:var(--dim); }
+  #studio-panel b { color:var(--fg); } #studio-panel .row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .stu-rec { color:#ff5a4a; font-size:15px; font-weight:700; }
+  #studio-btn.rec, .stu-rec.on { background:#c0392b; border-color:#c0392b; color:#fff; }
+  .stu-row { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:6px 8px; border:1px solid #333a45; border-radius:8px; }
+  .stu-row.recing { border-color:#c0392b; } .stu-row .stu-name { width:110px; background:#1b1e24; color:var(--fg); border:1px solid #3a404b; border-radius:6px; padding:3px 6px; } .stu-row .stu-vol { width:110px; }
+  .stu-row button { padding:3px 8px; min-width:0; } .stu-row button.on { background:#3d4452; color:#fff; } .stu-m.on { background:#8a5a00 !important; } .stu-s.on { background:#2a6 !important; }
+  .stu-info { font-size:12px; } .stu-nudge { font-size:12px; display:flex; align-items:center; gap:4px; } .stu-nudge input { width:110px; }
+  .stu-empty, .stu-small { font-size:12px; } #studio-panel a { color:#8ab4ff; } #stu-msg { min-height:18px; color:var(--fg); }
   #sing-panel .row { display:flex; align-items:center; gap:10px; }
   #sing-panel input[type=range] { flex:1; accent-color:#f2a65a; }
   #sing-panel .warn { background:#3a2d1d; color:#f2c48a; border-radius:8px; padding:8px 10px; }
@@ -220,7 +230,16 @@
   <div class="grp"><select id="song-pick" title="Song"></select><select id="verse-pick" title="Which verses"></select></div>
   <span class="sep"></span>
   <!-- Play -->
-  <div class="grp"><button id="start" class="primary">Start</button><button id="listen">▶ Listen</button><button id="restart">Restart</button></div>
+  <div class="grp"><button id="start" class="primary">Start</button><button id="listen">▶ Listen</button><button id="restart">Restart</button>
+    <button id="studio-btn" type="button" title="🎚 Studio: record your own tracks (what you play, and your voice) over this song, mix them with a volume for each, and save the mix as an MP3. Stays in this browser.">🎚 Studio</button>
+    <div id="studio-panel" class="hidden">
+      <div class="row"><b>🎚 Studio</b> <span>· record your own tracks over this song</span><button id="stu-play" type="button" style="margin-left:auto" title="Play the song with your tracks (Space works too)">▶ / ■ Play mix</button></div>
+      <div id="stu-tracks"></div>
+      <div class="row stu-add"><button id="stu-add-play" type="button" title="A new track of what you play: the computer's guitar or piano (Chord sound, strum style, piano pattern) or the keys of a USB keyboard. Starts recording after a one-bar count-in.">＋ 🎸🎹 What I play</button><button id="stu-add-voice" type="button" title="A new track from the microphone: your voice (in tune, if the 🎙 singing corrector is on) or an instrument. Use headphones so the microphone hears only you.">＋ 🎤 Voice / mic</button></div>
+      <div id="stu-msg"></div>
+      <div class="row"><b>Save the mix:</b><button class="stu-exp" id="stu-mp3" type="button">⬇ MP3</button><button class="stu-exp" id="stu-wav" type="button">⬇ WAV</button></div>
+      <div class="stu-small">Each track plays along while you record the next. Your tracks stay in this browser (nothing is uploaded) and only your own parts are saved: never the original record. Built-in folk songs are public domain, so your mix is yours to share; sharing a cover of a modern song publicly can need permission (see the <a href="https://github.com/strumalong9779/StrumAlong#terms-of-use" target="_blank" rel="noopener">Terms of use</a>).</div>
+    </div></div>
   <span class="sep"></span>
   <!-- Mode -->
   <div class="seg" id="mode-seg">
@@ -327,7 +346,7 @@
   <div class="grp"><button id="lights-btn" title="Connect to the guitar over Bluetooth: lights, notes and setup. Click again to reset the guitar's chords and disconnect.">💡 Connect</button><span id="guitar" class="chip">not connected</span></div>
   <div class="grp"><button id="mic-btn" title="EXPERIMENTAL · Any instrument: play a real guitar, keyboard, ukulele… StrumAlong listens through the microphone and hears the chords you play, so Follow me, Fixed tempo and Free play work without the AeroBand. Nothing is recorded. Click again to turn it off. Tip: headphones, so it hears only you.">🎤 Any instrument</button><span id="mic-chip" class="chip">experimental</span></div>
   <div class="grp" id="sing-grp">
-    <button id="sing-btn" type="button" title="EXPERIMENTAL · Singing corrector: sing into the microphone and hear yourself in tune in your headphones, in the key you set. Nothing is recorded.">🎙 Singing corrector</button><span id="sing-chip" class="chip">experimental</span>
+    <button id="sing-btn" type="button" title="EXPERIMENTAL · Singing corrector: sing into the microphone and hear yourself in tune in your headphones, in the key you set. Nothing is recorded (unless you record a 🎤 track in the 🎚 Studio).">🎙 Singing corrector</button><span id="sing-chip" class="chip">experimental</span>
     <div id="sing-panel" class="hidden">
       <div class="row"><b>🎙 Singing corrector</b> <span>(experimental)</span><button id="sing-toggle" type="button" class="primary" style="margin-left:auto">Turn on</button></div>
       <div class="warn">🎧 <b>Wired headphones only.</b> On speakers the microphone hears your voice and howls, so StrumAlong stays quiet until headphones are in. Bluetooth works but adds a delay you will hear.</div>
@@ -340,7 +359,7 @@
       <label class="row"><input type="checkbox" id="sing-gest"> 👍 / 👎 with the camera (off by default; the picture stays on this computer)</label>
       <div id="sing-gest-msg"></div>
       <div id="sing-delay"></div>
-      <div style="font-size:12px">Nothing is recorded or saved: your voice only goes to your headphones.</div>
+      <div style="font-size:12px">Nothing is recorded or saved: your voice only goes to your headphones (unless you record a 🎤 track in the 🎚 Studio).</div>
     </div>
   </div>
   </div>
@@ -440,7 +459,7 @@
 <div id="drop" class="hidden">Drop a chord sheet, ChordPro, lyrics or song file</div>
 <script>
   // Always load the newest code (otherwise Chrome may reuse a stale cached copy).
-  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js', 'studio.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <!-- Anonymous visit count (GoatCounter: no cookies, nothing personal). Not counted when run from your own computer. -->
 <script data-goatcounter="https://strumalong.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

@@ -3,6 +3,14 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.24.0 — December 2026
+- **🎚 Studio: record your own tracks and mix them.** A **🎚 Studio** button next to Start. **＋ 🎸🎹 What I play** records the notes StrumAlong plays for you (guitar or 🎹 piano, with your strum style or piano pattern, from the Space bar, the AeroBand, the microphone or a USB keyboard) and the keys you press on a USB keyboard. **＋ 🎤 Voice / mic** records the microphone, in tune if the 🎙 singing corrector is on. Recording starts after the one-bar count-in, and your other tracks play along while you record the next one: everything lines up on the song's clock by itself.
+- **Mixer:** a volume, mute and solo for each track, a name, ⏺ re-record (↶ brings the last take back), 🗑 delete, and a timing slider for voice tracks in case a microphone or Bluetooth headphones add a delay. **▶ / ■ Play mix** plays the song with your tracks.
+- **Save the mix as MP3** (192 kbps) **or WAV.** The file starts on your first note and ends after your last: no count-in, no silence.
+- Guitar and piano tracks are saved as notes on the beat, so they follow the Tempo slider. Tracks are kept per song in this browser only; nothing is uploaded, and the original record (YouTube or another app) is never recorded.
+- Terms of use: a line on your recordings (yours; covers of other people's songs need their permission to share publicly).
+- MP3 encoding by LAME (lamejs, LGPL-3.0), shipped unmodified as a separate file, loaded only when you save an MP3.
+
 ## 1.23.0 — December 2026
 - **👂 Listen & lock (experimental): play a Rock Out song from any app.** Under the video, **Music from → 🔊 Another app**. Click **👂 Listen & lock**, then press play in Spotify, Apple Music, a CD player or a record player (out loud, so the computer's microphone hears it). StrumAlong locks on the first sound, fine-tunes within a few seconds, and keeps the lane in step for the whole song by matching what it hears against the song's chord map. Already playing? It finds the spot mid-song. Pause, and the lane waits; skip, and it finds the new spot. Songs repeat their chords, so if it can't tell verse 1 from verse 3 it offers the spots to click. **T** = tap on the first beat (no mic), **← →** = nudge 50 ms, **L** = lock again. Words, grading, band, piano and the singing corrector all work as with the video. No ads, no YouTube needed.
 - **Only listens, never records.** StrumAlong never connects to the other app or its account and never touches its audio; the microphone sound is analysed live and thrown away.
