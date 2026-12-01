@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.17.1';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.18.0';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -52,6 +52,7 @@ const S = {
   tempo: store.get('tempo', 50),
   spb: [2, 4].includes(store.get('spb', 2)) ? store.get('spb', 2) : 2,
   melodyOn: store.get('melody', true), melody: [], melNext: 0,
+  oneFinger: store.get('oneFinger', false),   // ☝️ One-finger wonder: hold fret 1, the computer plays the chord that's due
   vocalsOn: store.get('vocals', true),          // play the song's recorded singer (song.vocal) in Listen / Fixed tempo
   voiceLevel: store.get('voiceLevel', 0.5),     // the singer's loudness relative to the guitar (Voice slider)
   band: store.get('band', 'auto'),               // Jam with the band: auto (the song's style) / folk / country / rock / off
@@ -196,12 +197,15 @@ function wantedChord(t = performance.now()) {
 function heldChord(want) {
   const frets = Object.values(L.held || {});
   if (!frets.length || !S.song) return null;
+  if (oneFingerOn() && frets.includes(1)) return want;   // ☝️ One-finger wonder: fret 1 plays whatever chord is due
   const ec = S.song.easyChord || {}, wf = chordFret(want);
   if (wf && frets.includes(wf)) return want;
   const count = {}; frets.forEach(f => count[f] = (count[f] || 0) + 1);
   const best = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
   return ec[best] || null;
 }
+// ☝️ One-finger wonder: computer sound (or Silent) in Follow me / Fixed tempo / Listen
+function oneFingerOn() { return S.oneFinger && (S.sound === 'mac' || S.sound === 'silent') && S.mode !== 'free'; }
 function judgeChord(notes, want) {
   if (S.sound === 'finger') return identifyAny(notes);   // Natural: the real chord your fingers made
   if ((S.sound === 'mac' || S.sound === 'silent' || S.mode === 'free') && S.sound !== 'finger') { const hc = heldChord(want); if (hc) return hc; }
@@ -952,7 +956,7 @@ function renderNow() {
   const i = currentIndex(), slot = S.slots[i];
   const key = [i, S.playing, S.demo, S.mode, S.last && S.last.t].join('|');
   if (key === lastKey) return; lastKey = key;
-  const f = chordFret(slot.chord), col = chordColor(slot.chord);
+  const f = oneFingerOn() ? 1 : chordFret(slot.chord), col = chordColor(slot.chord);
   $('now-chord').textContent = slot.chord;
   $('now-fret').style.background = col;
   $('now-fret').querySelector('.n').textContent = f ?? '?';
@@ -964,7 +968,7 @@ function renderNow() {
   const nc = nextChange(i);
   if (nc) {
     $('next-dot').style.background = chordColor(nc.chord);
-    $('next-dot').textContent = chordFret(nc.chord) ?? '?';
+    $('next-dot').textContent = oneFingerOn() ? 1 : chordFret(nc.chord) ?? '?';
     $('next-name').textContent = nc.chord;
   } else { $('next-dot').style.background = 'transparent'; $('next-dot').textContent = ''; $('next-name').textContent = 'end'; }
   renderNeck(slot.chord);
@@ -1444,6 +1448,7 @@ function desiredLights() {
   const i = currentIndex(), f = chordFret(S.slots[i].chord);
   // Right after a good strum, ALL lights go dark for a moment (your strum registered), then the next fret lights.
   if (S.lastOk && (performance.now() - S.lastOk.t < BLINK_MS || L.blinkDone !== S.lastOk.t)) return want;
+  if (f && oneFingerOn()) { want[0] = LED_COLORS[f - 1]; return want; }   // ☝️ fret 1, lit in the colour of the chord that's due
   if (f) want[f - 1] = LED_COLORS[f - 1];
   return want;
 }
@@ -1861,6 +1866,8 @@ $('voice-lvl').value = S.voiceLevel;
 $('voice-lvl').oninput = e => { S.voiceLevel = +e.target.value; store.set('voiceLevel', S.voiceLevel);
   if (S.voxGain) S.voxGain.gain.value = S.voiceLevel; else if (S.vox) S.vox.volume = Math.min(1, S.voiceLevel); };
 $('vol').oninput = e => { S.volume = +e.target.value; store.set('volume', S.volume); if (S.vol) S.vol.gain.value = S.volume; };
+$('one-finger').checked = S.oneFinger;
+$('one-finger').onchange = e => { S.oneFinger = e.target.checked; store.set('oneFinger', S.oneFinger); lastKey = ''; renderAll(); };
 $('melody').onchange = e => { S.melodyOn = e.target.checked; store.set('melody', S.melodyOn); if (S.melodyOn) loadSamples(); };
 $('vocals').onchange = e => { S.vocalsOn = e.target.checked; store.set('vocals', S.vocalsOn); if (S.vocalsOn) loadSamples(); renderControls(); };
 $('verse-pick').onchange = e => { S.verse = e.target.value; store.set('verse', S.verse); resetRun(); };

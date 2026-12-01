@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.18.0 — December 2026
+- **☝️ One-finger wonder** (⚙ Settings, off by default). Party mode for the guitar: hold **fret 1** and strum, and the computer plays whatever chord the song needs at that moment (from your chord sheet, if you added one). Fret 1 lights in the colour of the chord that's due, and the chord card shows fret 1. Your timing is still scored. Works with Computer sound and Silent, in Follow me, Fixed tempo and Listen; other frets still play their own chords.
+
 ## 1.17.1 — November 2026
 - **Key lights run ahead.** In Fixed tempo and Listen the keyboard's keys now light a moment *before* each block reaches the line (0.4 s by default; ⚙ Settings → **Light ahead**, 0–1 s), so your hand is already moving when it's time to play. Scoring is unchanged. Follow me still shows the current chord, since it waits for you.
 
