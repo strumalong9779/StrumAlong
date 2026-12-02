@@ -4,7 +4,7 @@
 
 *Unofficial project, free and as-is: use at your own risk. See the [Disclaimer](#disclaimer) at the bottom.*
 
-> **📖 New in 1.26: step-by-step guides.** New to StrumAlong? Start here: **[Play in 2 minutes](guides/1-play-in-2-minutes.md)** · **[Play along with your music app](guides/2-your-own-music-app.md)** · **[Write a song by humming](guides/3-write-a-song-by-humming.md)** · **[Make a record](guides/4-make-a-record.md)** · **[Keyboard players](guides/5-keyboard-players.md)**. They're also behind the **📖 Guides** button in the app, and each feature links to its guide.
+> **📖 New in 1.26: step-by-step guides.** New to StrumAlong? Start here: **[Play in 2 minutes](guides/1-play-in-2-minutes.md)** · **[Play along with your music app](guides/2-your-own-music-app.md)** · **[Write a song by humming](guides/3-write-a-song-by-humming.md)** · **[Make a record](guides/4-make-a-record.md)** · **[Keyboard players](guides/5-keyboard-players.md)** · **[AeroBand guitar owners](guides/6-aeroband-guitar.md)**. They're also behind the **📖 Guides** button in the app, and each feature links to its guide.
 >
 > **🎵 New in 1.25 (experimental): Hum a song.** Pick **🎵 Hum a song…** in the song menu and hum any tune along to a click. StrumAlong hears your notes, finds the key, writes simple chords under them (click any chord to change it, or 🎲 for other chords) and saves it as a song you can play, sing and record. Nobody needs to be a composer to make original music.
 >
@@ -41,7 +41,7 @@ It gets you playing real songs from your very first strum. It shows the chords a
 - **🎙 Singing corrector (new in 1.14, experimental):** sing into the microphone and hear your voice in your headphones, nudged onto the notes of the key you set. **Strength** goes from a gentle nudge to a hard, robotic snap. **You** choose the key: press **Use it** for the key the song's chords suggest, and when the song is about to change key the card tells you which way (for example “Coming up: F major · ▲ 3”). Change key with ▲▼ on screen, **[ ]**, **Page Up / Page Down**, a USB foot pedal (**Learn my pedal** works with any pedal that types a key), or hold a 👍 / 👎 up to the camera (off by default). **Wired headphones only:** on speakers the microphone would hear your voice and howl, so StrumAlong stays quiet until headphones are in; Bluetooth works but adds a delay you will hear. Your voice comes back about 30–40 ms later. Nothing is recorded or saved.
 - **Hear it sung:** the traditional songs (Kumbaya, Clementine, Oh! Susanna, Yankee Doodle and I've Been Working on the Railroad) come with a sung vocal (an AI singer) that sings along with the chords in Listen and Fixed tempo, so you can hear how the words fit the strums. A **Voice** slider sets the singer against the guitar.
 
-**Step-by-step guides:** [guides/](guides/README.md) (one job each: play in 2 minutes, your own music app, write a song by humming, make a record, keyboard players).
+**Step-by-step guides:** [guides/](guides/README.md) (one job each: play in 2 minutes, your own music app, write a song by humming, make a record, keyboard players, AeroBand guitar owners).
 
 **PDF guides:** `docs/StrumAlong-Quick-Start.pdf` (first use, 2 pages), `docs/StrumAlong-User-Guide.pdf` (how to play) `docs/StrumAlong-Rock-Out-Guide.pdf` (play along with YouTube and make your own songs, 2 pages) and `docs/StrumAlong-Technical-Guide.pdf` (how it works, how to change it).
 
