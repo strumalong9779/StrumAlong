@@ -231,6 +231,18 @@
   #hum-go.rec { background:#c0392b; border-color:#c0392b; } #hum-msg { color:var(--fg); min-height:20px; }
   #hum-title { background:#1b1e24; color:var(--fg); border:1px solid #3a404b; border-radius:6px; padding:4px 8px; width:200px; }
   .hum-small, .hum-tip { font-size:12px; }
+  /* 📖 Guides */
+  #guides-panel { position:absolute; right:0; top:calc(100% + 10px); z-index:50; background:var(--panel); border:1px solid #3a404b;
+    border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:4px; width:330px; box-shadow:0 12px 32px #000a; }
+  #guides-panel.hidden { display:none; }
+  #guides-panel h2 { margin:0 0 4px; font-size:15px; }
+  #guides-panel a.g { display:grid; grid-template-columns:28px 1fr; gap:2px 8px; padding:7px 8px; border-radius:8px; color:var(--fg); text-decoration:none; }
+  #guides-panel a.g:hover { background:#2a2f38; }
+  #guides-panel a.g .i { font-size:20px; grid-row:span 2; align-self:center; }
+  #guides-panel a.g b { font-size:14px; } #guides-panel a.g span { font-size:12px; color:var(--dim); }
+  #guides-panel .g-all { font-size:12px; color:var(--dim); border-top:1px solid var(--line); padding-top:8px; margin-top:4px; }
+  #guides-panel .g-all a { color:#8ab4ff; }
+  a.guide-link { white-space:nowrap; font-weight:700; color:#8ab4ff; }
 </style>
 </head>
 <body>
@@ -289,6 +301,8 @@
   <span class="spacer"></span>
   <!-- Settings -->
   <button id="side-btn" class="rock-only" type="button" title="Show the fret list, guitar setup and your pace" onclick="document.body.classList.toggle('side-open')">🎸 Frets &amp; setup</button>
+  <div class="grp" id="guides-grp"><button id="guides-btn" type="button" title="Step-by-step guides: play in 2 minutes, use your own music app, write a song by humming, make a record, keyboard players">📖 Guides</button>
+    <div id="guides-panel" class="hidden"></div></div>
   <div class="grp" id="settings-grp">
     <button id="settings-btn" title="Practice settings">⚙ Settings</button>
     <div id="settings-panel" class="hidden">
@@ -496,7 +510,7 @@
 </div>
 <script>
   // Always load the newest code (otherwise Chrome may reuse a stale cached copy).
-  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js', 'studio.js', 'hum.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js', 'studio.js', 'hum.js', 'guides.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <!-- Anonymous visit count (GoatCounter: no cookies, nothing personal). Not counted when run from your own computer. -->
 <script data-goatcounter="https://strumalong.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

@@ -3,6 +3,10 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.26.0 — December 2026
+- **📖 Guides.** Five step-by-step guides in `guides/` on GitHub, each one job with numbered steps and screenshots: Play in 2 minutes (Space bar), Play along with your music app (Listen & lock), Write a song by humming, Make a record (Studio), Keyboard players.
+- A **📖 Guides** button in the top bar lists them (they open on GitHub in a new tab), and the Studio, Listen & lock, Hum a song, Rock Out and ⚙ Settings → 🎹 Keyboard each have a **📖 Guide** link to theirs. Links only: nothing else changes.
+
 ## 1.25.0 — December 2026
 - **🎵 Hum a song (experimental).** In the song menu, **🎵 Hum a song…**. Pick a tempo, 4, 8 or 16 bars and 4/4 or 3/4, press **⏺ Hum**, and hum any tune after a one-bar count-in. StrumAlong tracks your pitch, leaves out how sharp or flat you hum overall, splits repeated notes ("da-da"), snaps the notes to the beat and finds the key. Clearly sung notes stay exactly as sung; only notes between two pitches are nudged into the key.
 - **Chords under your tune:** one per bar (or two), chosen to fit the melody and to move naturally, starting and ending at home. Folk-style borrowed chords (a C or a Dm in D major) are used when the tune asks for them. Click any chord to change it (best fits first), 🎲 **Other chords** for a fresh progression, or pick the **Key** yourself.
