@@ -35,4 +35,4 @@
 - **No sound from the keyboard:** check its volume and that **Local Control** is on.
 - **Wrong keys light up:** check **Light channels** (a Casio uses right 4, left 3).
 
-**More:** record your playing as a track in [guide 4](4-make-a-record.md) · [All guides](README.md)
+**More:** record your playing as a track in [guide 4](4-make-a-record.md) · **Next:** [6 · AeroBand guitar owners](6-aeroband-guitar.md) · [All guides](README.md)

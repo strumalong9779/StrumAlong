@@ -9,6 +9,7 @@ Step-by-step guides, one job each. Open StrumAlong in Chrome on a computer: **[s
 | 🎵 | **[3. Write a song by humming](3-write-a-song-by-humming.md)**: hum a tune, get the chords, play it and sing it | A microphone | 10 min |
 | 🎚 | **[4. Make a record](4-make-a-record.md)**: record guitar, piano and your voice, mix them, save an MP3 | Headphones and a microphone | 20 min |
 | 🎹 | **[5. Keyboard players](5-keyboard-players.md)**: a USB keyboard with lit keys, 1-key chords and piano patterns | A USB MIDI keyboard | 10 min |
+| 🎸 | **[6. AeroBand guitar owners](6-aeroband-guitar.md)**: connect the guitar, play with lit frets, Rock Out, chord reset | An AeroBand guitar | 10 min |
 
 **Write and record your own song:** do guide 3, then guide 4. You hum a tune, StrumAlong gives it chords, and you record it with guitar, piano and your voice.
 
