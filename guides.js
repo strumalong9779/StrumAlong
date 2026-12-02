@@ -9,6 +9,7 @@ const GUIDES = [
   { id: 'hum', file: '3-write-a-song-by-humming.md', i: '🎵', t: 'Write a song by humming', d: 'Hum a tune, get chords, play it and sing it' },
   { id: 'rec', file: '4-make-a-record.md', i: '🎚', t: 'Make a record', d: 'Record guitar, piano and voice, mix, save an MP3' },
   { id: 'keys', file: '5-keyboard-players.md', i: '🎹', t: 'Keyboard players', d: 'A USB keyboard: lit keys, 1-key chords, piano patterns' },
+  { id: 'aero', file: '6-aeroband-guitar.md', i: '🎸', t: 'AeroBand guitar owners', d: 'Connect the guitar, play with lit frets, chord reset' },
 ];
 const guideUrl = id => GUIDE_BASE + (GUIDES.find(g => g.id === id) || {}).file;
 const guideLink = (id, text = '📖 Guide') =>
@@ -33,6 +34,13 @@ const guideLink = (id, text = '📖 Guide') =>
   add(document.querySelector('#ext-box .ext-small'), ' · ' + guideLink('app'));
   add(document.querySelector('#hum-panel .hum-card > .hum-small:last-child'), ' ' + guideLink('hum'));
   add($('yt-note'), ' · ' + guideLink('play', '📖 Guide: play in 2 minutes'));
+  const gtools = document.querySelector('#set-guitar .tools');
+  if (gtools && !document.getElementById('aero-guide')) {
+    const d = document.createElement('div'); d.id = 'aero-guide'; d.style.cssText = 'font-size:12px';
+    d.innerHTML = guideLink('aero', '📖 Guide for AeroBand guitar owners');
+    d.addEventListener('click', e => e.stopPropagation());
+    gtools.after(d);
+  }
   const keys = $('kl-status');
   if (keys && !document.getElementById('keys-guide')) {
     const d = document.createElement('div'); d.id = 'keys-guide'; d.style.cssText = 'font-size:12px';

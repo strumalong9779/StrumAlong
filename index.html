@@ -235,6 +235,7 @@
   #guides-panel { position:absolute; right:0; top:calc(100% + 10px); z-index:50; background:var(--panel); border:1px solid #3a404b;
     border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:4px; width:330px; box-shadow:0 12px 32px #000a; }
   #guides-panel.hidden { display:none; }
+  #guides-panel { max-height:calc(100vh - 150px); overflow-y:auto; }
   #guides-panel h2 { margin:0 0 4px; font-size:15px; }
   #guides-panel a.g { display:grid; grid-template-columns:28px 1fr; gap:2px 8px; padding:7px 8px; border-radius:8px; color:var(--fg); text-decoration:none; }
   #guides-panel a.g:hover { background:#2a2f38; }
@@ -301,7 +302,7 @@
   <span class="spacer"></span>
   <!-- Settings -->
   <button id="side-btn" class="rock-only" type="button" title="Show the fret list, guitar setup and your pace" onclick="document.body.classList.toggle('side-open')">🎸 Frets &amp; setup</button>
-  <div class="grp" id="guides-grp"><button id="guides-btn" type="button" title="Step-by-step guides: play in 2 minutes, use your own music app, write a song by humming, make a record, keyboard players">📖 Guides</button>
+  <div class="grp" id="guides-grp"><button id="guides-btn" type="button" title="Step-by-step guides: play in 2 minutes, use your own music app, write a song by humming, make a record, keyboard players, AeroBand guitar owners">📖 Guides</button>
     <div id="guides-panel" class="hidden"></div></div>
   <div class="grp" id="settings-grp">
     <button id="settings-btn" title="Practice settings">⚙ Settings</button>

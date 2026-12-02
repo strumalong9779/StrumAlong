@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.26.1 — December 2026
+- **📖 Guide 6: AeroBand guitar owners.** Connect the guitar, play your first song with the frets lighting the way, level up (strum styles, the band, One-finger wonder, Rock Out, the Studio) and do a chord reset when you're done. It's in the **📖 Guides** list, and ⚙ Settings → 🎸 Guitar links to it.
+
 ## 1.26.0 — December 2026
 - **📖 Guides.** Five step-by-step guides in `guides/` on GitHub, each one job with numbered steps and screenshots: Play in 2 minutes (Space bar), Play along with your music app (Listen & lock), Write a song by humming, Make a record (Studio), Keyboard players.
 - A **📖 Guides** button in the top bar lists them (they open on GitHub in a new tab), and the Studio, Listen & lock, Hum a song, Rock Out and ⚙ Settings → 🎹 Keyboard each have a **📖 Guide** link to theirs. Links only: nothing else changes.
