@@ -231,6 +231,32 @@
   #hum-go.rec { background:#c0392b; border-color:#c0392b; } #hum-msg { color:var(--fg); min-height:20px; }
   #hum-title { background:#1b1e24; color:var(--fg); border:1px solid #3a404b; border-radius:6px; padding:4px 8px; width:200px; }
   .hum-small, .hum-tip { font-size:12px; }
+  /* 🥁 Tap a beat */
+  #beat-panel { position:fixed; inset:0; background:#000a; z-index:200; display:flex; align-items:center; justify-content:center; }
+  #beat-panel.hidden { display:none; }
+  #beat-panel .beat-card { background:var(--panel); border:1px solid #3a404b; border-radius:14px; padding:18px 20px; width:min(1000px, 94vw); max-height:92vh; overflow:auto; display:flex; flex-direction:column; gap:12px; color:var(--dim); font-size:14px; box-shadow:0 16px 48px #000c; }
+  #beat-panel b { color:var(--fg); } #beat-panel .row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  #beat-panel label { display:flex; align-items:center; gap:6px; }
+  #beat-panel .beat-pads { display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+  #beat-panel .beat-pad { display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 8px; border-radius:12px; background:#1b1e24; border:2px solid #3a404b; color:var(--fg); cursor:pointer; transition:transform .06s, border-color .1s; }
+  #beat-panel .beat-pad .ic { font-size:26px; } #beat-panel .beat-pad .nm { font-weight:800; font-size:15px; }
+  #beat-panel .beat-pad .hint { font-size:12px; color:var(--dim); } #beat-panel .beat-pad .st { font-size:12px; color:#8ab4ff; }
+  #beat-panel .beat-pad.teaching { border-color:#ffb020; } #beat-panel .beat-pad.hit { animation:beatHit .18s; }
+  @keyframes beatHit { 0% { transform:scale(1.06); background:#3a3320; } 100% { transform:scale(1); } }
+  #beat-dots { display:flex; gap:6px; } #beat-dots span { width:26px; height:26px; border-radius:13px; background:#2a2f38; color:var(--dim); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; }
+  #beat-dots span.on { background:#ffb020; color:#111; }
+  #beat-go.rec { background:#c0392b; border-color:#c0392b; }
+  #beat-meter-w { width:90px; height:8px; background:#2a2f38; border-radius:4px; overflow:hidden; } #beat-meter { height:100%; width:0; background:#8fd36b; transition:width .05s; }
+  #beat-grid { display:flex; flex-direction:column; gap:4px; overflow-x:auto; padding-bottom:4px; }
+  #beat-grid .beat-row { display:flex; gap:3px; align-items:center; } #beat-grid .beat-lbl { width:86px; flex-shrink:0; color:var(--fg); font-size:13px; font-weight:700; }
+  #beat-grid .beat-cell { width:26px; height:26px; flex-shrink:0; padding:0; border-radius:5px; background:#232830; border:1px solid #333a45; cursor:pointer; }
+  #beat-grid .beat-cell.beat { background:#2b313b; } #beat-grid .beat-cell.bar { margin-left:6px; }
+  #beat-grid .beat-cell.x { background:#ffb020; border-color:#ffb020; } #beat-grid .beat-cell.o { background:#8a6a25; border-color:#b08a35; }
+  #beat-grid .beat-col.now { box-shadow:0 0 0 2px #8ab4ff inset; }
+  #beat-grid .beat-n { width:26px; flex-shrink:0; text-align:center; font-size:11px; color:var(--dim); }
+  #beat-grid .beat-nums .beat-n:nth-child(4n+2) { } 
+  #beat-cool.on { background:#6b3fd1; border-color:#6b3fd1; color:#fff; }
+  #beat-msg { color:var(--fg); min-height:20px; } .beat-small { font-size:12px; }
   /* 📖 Guides */
   #guides-panel { position:absolute; right:0; top:calc(100% + 10px); z-index:50; background:var(--panel); border:1px solid #3a404b;
     border-radius:12px; padding:12px 14px; display:flex; flex-direction:column; gap:4px; width:330px; box-shadow:0 12px 32px #000a; }
@@ -259,7 +285,7 @@
     <div id="studio-panel" class="hidden">
       <div class="row"><b>🎚 Studio</b> <span>· record your own tracks over this song</span><button id="stu-play" type="button" style="margin-left:auto" title="Play the song with your tracks (Space works too)">▶ / ■ Play mix</button></div>
       <div id="stu-tracks"></div>
-      <div class="row stu-add"><button id="stu-add-play" type="button" title="A new track of what you play: the computer's guitar or piano (Chord sound, strum style, piano pattern) or the keys of a USB keyboard. Starts recording after a one-bar count-in.">＋ 🎸🎹 What I play</button><button id="stu-add-voice" type="button" title="A new track from the microphone: your voice (in tune, if the 🎙 singing corrector is on) or an instrument. Use headphones so the microphone hears only you.">＋ 🎤 Voice / mic</button></div>
+      <div class="row stu-add"><button id="stu-add-play" type="button" title="A new track of what you play: the computer's guitar or piano (Chord sound, strum style, piano pattern) or the keys of a USB keyboard. Starts recording after a one-bar count-in.">＋ 🎸🎹 What I play</button><button id="stu-add-voice" type="button" title="A new track from the microphone: your voice (in tune, if the 🎙 singing corrector is on) or an instrument. Use headphones so the microphone hears only you.">＋ 🎤 Voice / mic</button><button id="stu-beat" type="button" title="Tap a beat on the desk, a book, a glass… and the band plays it">🥁 Tap a beat</button></div>
       <div id="stu-msg"></div>
       <div class="row"><b>Save the mix:</b><button class="stu-exp" id="stu-mp3" type="button">⬇ MP3</button><button class="stu-exp" id="stu-wav" type="button">⬇ WAV</button></div>
       <div class="stu-small">Each track plays along while you record the next. Your tracks stay in this browser (nothing is uploaded) and only your own parts are saved: never the original record. Built-in folk songs are public domain, so your mix is yours to share; sharing a cover of a modern song publicly can need permission (see the <a href="https://github.com/strumalong9779/StrumAlong#terms-of-use" target="_blank" rel="noopener">Terms of use</a>).</div>
@@ -509,9 +535,36 @@
     <div class="hum-small">The microphone is used only while you hum. Your humming stays in this browser, and only if you keep it as a Studio track.</div>
   </div>
 </div>
+<div id="beat-panel" class="hidden">
+  <div class="beat-card">
+    <div class="row"><b style="font-size:18px">🥁 Tap a beat</b><span>· a homemade drum kit becomes the band's drums · <span class="chip">experimental</span></span><button id="beat-close" type="button" style="margin-left:auto">✕</button></div>
+    <div class="row"><b>1 · Teach me your sounds</b><span class="beat-small">tap each one 4 times (optional: skip it and I'll sort your sounds myself)</span><button id="beat-forget" type="button" class="beat-small" style="margin-left:auto" title="Forget the sounds I learned">Forget my kit</button></div>
+    <div class="beat-pads">
+      <button type="button" class="beat-pad" data-l="K"><span class="ic">🦶</span><span class="nm">Kick</span><span class="hint">a low thud: your fist on the desk</span><span class="st">Teach</span></button>
+      <button type="button" class="beat-pad" data-l="S"><span class="ic">🥁</span><span class="nm">Snare</span><span class="hint">a sharp crack: a pen on a book</span><span class="st">Teach</span></button>
+      <button type="button" class="beat-pad" data-l="H"><span class="ic">🎩</span><span class="nm">Hi-hat</span><span class="hint">a light tick: a fingernail on a glass</span><span class="st">Teach</span></button>
+    </div>
+    <div class="row"><b>2 · Tap your beat</b>
+      <label>Tempo <input id="beat-tempo" type="range" min="60" max="160" step="2"> <span id="beat-tempo-v"></span> BPM</label>
+      <label>Bars <select id="beat-bars"><option value="1">1</option><option value="2">2</option></select></label>
+      <label>Time <select id="beat-bpb"><option value="4">4/4</option><option value="3">3/4</option></select></label>
+      <label title="Keep the click going while you tap. Only with headphones: on speakers the microphone would hear the click as a tap."><input type="checkbox" id="beat-click"> click while I tap (headphones)</label>
+    </div>
+    <div class="row"><button id="beat-go" type="button" class="primary">⏺ Tap</button><div id="beat-dots"></div><span id="beat-count" class="beat-small"></span><span class="beat-small" style="margin-left:auto">mic</span><div id="beat-meter-w"><div id="beat-meter"></div></div></div>
+    <div id="beat-msg"></div>
+    <div id="beat-result" class="hidden">
+      <div class="row"><b>3 · Fix it and make it cool</b><span class="beat-small">click a square: hit → soft → off</span></div>
+      <div id="beat-grid"></div>
+      <div class="row" style="margin-top:8px"><button id="beat-play" type="button" class="primary">▶ Hear it</button><button id="beat-cool" type="button">✨ Make it cool</button><button id="beat-dice" type="button" class="hidden" title="Another flavour">🎲 Another flavor</button>
+        <button id="beat-save" type="button" class="primary" style="margin-left:auto">💾 Use as the band's beat</button></div>
+      <div id="beat-cool-about" class="beat-small"></div>
+    </div>
+    <div class="beat-small">The microphone is used only while you teach or tap, and is never recorded: your taps become notes on a grid. Your beat is saved in this browser. Keys: <b>F</b> kick · <b>J</b> snare · <b>K</b> hi-hat · <b>Space</b> tap / play · <b>Esc</b> close.</div>
+  </div>
+</div>
 <script>
   // Always load the newest code (otherwise Chrome may reuse a stale cached copy).
-  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js', 'studio.js', 'hum.js', 'guides.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js', 'studio.js', 'hum.js', 'beat.js', 'guides.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <!-- Anonymous visit count (GoatCounter: no cookies, nothing personal). Not counted when run from your own computer. -->
 <script data-goatcounter="https://strumalong.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

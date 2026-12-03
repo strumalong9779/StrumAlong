@@ -3,6 +3,18 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.27.0 — December 2026
+- **🥁 Tap a beat (experimental).** A homemade drum kit becomes the band's drums. In the song menu (or ⚙ Settings → Band, or the 🎚 Studio): **🥁 Tap a beat…**.
+  - **Teach your sounds:** tap your kick, snare and hi-hat sounds 4 times each (a fist on the desk, a pen on a book, a fingernail on a glass…). StrumAlong learns what each one sounds like, and says so if two are too alike. Optional: untaught, it sorts your sounds itself (lowest = kick, brightest = hi-hat), and if they all sound the same it goes by where they fall (kick on 1 and 3, snare on 2 and 4).
+  - **Tap your beat:** 1 or 2 bars, 4/4 or 3/4, 60–160 BPM, after a one-bar count-in (keep the click going if you wear headphones). Hits are timed to the sample by an onset detector running next to the audio, the delay of your speakers and microphone is measured from the count-in, and if you're always a little early or late that's taken out before your hits snap to sixteenth notes. Loud and soft hits are kept apart.
+  - **Fix it on the grid** (click: hit → soft → off) and **▶ Hear it** on a real drum kit.
+  - **✨ Make it cool:** your kick and snare become the heart of a full 4-bar groove: Drive (steady eighth hats, an open hat, a pickup kick), Funk (sixteenth hats, ghost notes, a syncopated kick), Big room (four on the floor, claps, open off-beat hats) or Shuffle (swung). A fill every 4 bars (snare or toms) and a crash on the 1, played with a human touch. 🎲 for another flavor.
+  - **💾 Use as the band's beat:** ⚙ Settings → Band → 🥁 My beat. The band plays your beat under any song in Listen and Fixed tempo, and the bass follows your kick drum. (A 4/4 beat under a 3/4 song, or the other way round, lets the folk band play instead.)
+  - **No microphone?** F, J and K are kick, snare and hi-hat.
+  - New drum sounds for the cool version (open hi-hat, crash, clap, three toms), made in the browser like the band's own.
+  - The microphone is analysed live and never recorded (see PRIVACY.md).
+- **📖 Guide 7: Tap a beat**, in the Guides list.
+
 ## 1.26.1 — December 2026
 - **📖 Guide 6: AeroBand guitar owners.** Connect the guitar, play your first song with the frets lighting the way, level up (strum styles, the band, One-finger wonder, Rock Out, the Studio) and do a chord reset when you're done. It's in the **📖 Guides** list, and ⚙ Settings → 🎸 Guitar links to it.
 
