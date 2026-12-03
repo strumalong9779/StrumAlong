@@ -54,4 +54,4 @@ StrumAlong's chords stay on the guitar even after you switch it off. **Before yo
 
 StrumAlong is free and unofficial: not made or endorsed by AeroBand. It changes guitar settings (mode, lights, Easy Chord layout), never the firmware, and the chord reset puts them back. Use it at your own risk: see the [Disclaimer](../README.md#disclaimer).
 
-**More:** [All guides](README.md)
+**Next:** [7 · Tap a beat](7-tap-a-beat.md) · [All guides](README.md)
