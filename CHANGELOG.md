@@ -3,6 +3,10 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.27.1 — December 2026
+- **🔉 Video volume in Rock Out.** A new **Video** slider next to Vol sets how loud the record is, while it plays: loud at first to learn the song, then down so you hear your own chords. **↑ and ↓** do the same from the keyboard. It's remembered, and it follows YouTube's own volume and mute buttons. (Not shown with 🔊 Another app: use that app's volume.)
+- After you drag any slider in the top bar, Space strums again straight away (before, the slider kept the keyboard until you clicked somewhere else).
+
 ## 1.27.0 — December 2026
 - **🥁 Tap a beat (experimental).** A homemade drum kit becomes the band's drums. In the song menu (or ⚙ Settings → Band, or the 🎚 Studio): **🥁 Tap a beat…**.
   - **Teach your sounds:** tap your kick, snare and hi-hat sounds 4 times each (a fist on the desk, a pen on a book, a fingernail on a glass…). StrumAlong learns what each one sounds like, and says so if two are too alike. Optional: untaught, it sorts your sounds itself (lowest = kick, brightest = hi-hat), and if they all sound the same it goes by where they fall (kick on 1 and 3, snare on 2 and 4).

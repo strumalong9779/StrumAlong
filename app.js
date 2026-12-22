@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.27.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.27.1';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -66,6 +66,7 @@ const S = {
   strumLevel: store.get('strumLevel', 'easy'),   // easy / medium / full strum pattern
   strumStyle: store.get('strumStyle', 'plain'),  // Computer sound: plain / boom (boom-chuck) / rock8 (power-chord eighths) / poprock (D-DU-UDU) / pick (fingerpick) / arp (arpeggio)
   fretLayout: store.get('fretLayout', 'song'),   // 'song' = only the song's chords; 'key' = all 7 chords of the key
+  ytVol: store.get('ytVol', 100),       // Rock Out: the video's loudness, 0-100
   volume: store.get('volume', 2.2),     // Mac sound level (1 = old level)
   verse: store.get('verse', 'all'),
   sound: store.get('sound', 'mac'),   // first-time default: computer sound. 'guitar' = guitar speaker; 'mac' = perfect strum from the computer
@@ -1373,6 +1374,7 @@ function ytLoadApi() {
 async function ytShow() {
   $('yt-panel').classList.toggle('hidden', !ytSong());
   document.body.classList.toggle('rock', !!ytSong());   // Rock Out layout: video and words side by side
+  renderYtVolume();
   if (!ytSong()) document.body.classList.remove('side-open');
   if (!ytSong()) { if (YTV.player && YTV.ready) YTV.player.pauseVideo(); return; }
   const id = S.song.youtube.id;
@@ -1382,12 +1384,37 @@ async function ytShow() {
   YTV.player = new YT.Player('yt', {
     videoId: id, playerVars: { rel: 0, playsinline: 1, modestbranding: 1, origin: location.origin },
     events: {
-      onReady: () => { YTV.ready = true; ytRate(); },
+      onReady: () => { YTV.ready = true; ytVolume(); ytRate(); },
       onStateChange: e => { if (e.data === YT.PlayerState.ENDED && S.playing && ytSong()) finish(); },
       onError: e => showMsg(e.data === 101 || e.data === 150 ? 'This video can only be played on YouTube' : 'Video error ' + e.data, 3000)
     }
   });
 }
+// 🔉 Video volume: how loud the record is, next to your own chords (0 to 100, YouTube's own scale). Works while it plays.
+// It goes both ways: change the volume or mute in YouTube's own player, and the slider follows.
+function ytVolume(v) {
+  if (v != null) { S.ytVol = Math.max(0, Math.min(100, Math.round(v))); store.set('ytVol', S.ytVol); }
+  const p = YTV.player;
+  if (YTV.ready && p && p.setVolume) {
+    p.setVolume(S.ytVol); YTV.volWait = Date.now() + 2000;
+    if (v > 0 && p.isMuted?.()) { p.unMute(); YTV.muteWait = Date.now() + 2000; }
+  }
+  renderYtVolume();
+}
+function renderYtVolume() {
+  $('ytvol-ctl').classList.toggle('hidden', !ytSong() || (typeof EXT !== 'undefined' && EXT.on));   // another app's music has its own volume
+  $('ytvol').value = YTV.muted ? 0 : S.ytVol; $('ytvol-v').textContent = YTV.muted ? 'muted' : S.ytVol + '%';
+}
+setInterval(() => {
+  const p = YTV.player;
+  if (!ytSong() || !YTV.ready || !p || !p.getVolume) return;
+  const v = p.getVolume(), m = !!p.isMuted?.();
+  if (typeof v !== 'number') return;
+  if (YTV.volWait) { if (Math.abs(v - S.ytVol) < 1 || Date.now() > YTV.volWait) YTV.volWait = 0; }   // our own change hasn't come back yet
+  else if (Math.abs(v - S.ytVol) >= 1) { S.ytVol = Math.round(v); store.set('ytVol', S.ytVol); }
+  if (YTV.muteWait) { if (!m || Date.now() > YTV.muteWait) YTV.muteWait = 0; } else YTV.muted = m;
+  if (document.activeElement !== $('ytvol')) renderYtVolume();
+}, 400);
 // The Tempo slider becomes the video's playback speed (YouTube offers fixed steps such as 0.5x, 0.75x, 1x).
 function ytRate() {
   if (!ytSong() || !YTV.ready) return;
@@ -2082,6 +2109,9 @@ $('voice-lvl').value = S.voiceLevel;
 $('voice-lvl').oninput = e => { S.voiceLevel = +e.target.value; store.set('voiceLevel', S.voiceLevel);
   if (S.voxGain) S.voxGain.gain.value = S.voiceLevel; else if (S.vox) S.vox.volume = Math.min(1, S.voiceLevel); };
 $('vol').oninput = e => { S.volume = +e.target.value; store.set('volume', S.volume); if (S.vol) S.vol.gain.value = S.volume; };
+$('ytvol').oninput = e => { YTV.muted = false; ytVolume(+e.target.value); };
+// After a slider is dragged with the mouse, give the keyboard back, so Space strums again straight away.
+document.querySelectorAll('header input[type=range]').forEach(r => r.addEventListener('pointerup', () => setTimeout(() => r.blur(), 0)));
 $('one-finger').checked = oneFingerWanted();
 $('one-finger').onchange = e => {
   if (isRock()) { S.oneFingerRock = e.target.checked; store.set('oneFingerRock', S.oneFingerRock); }
@@ -2109,7 +2139,10 @@ window.addEventListener('blur', () => setTimeout(() => {
   if (ytSong() && f && f.tagName === 'IFRAME' && f.closest('#yt-panel')) { f.blur(); window.focus(); }
 }, 0));
 window.addEventListener('keydown', e => {
-  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.metaKey && !e.ctrlKey && !e.altKey && !$('ytvol-ctl').classList.contains('hidden')) {
+    e.preventDefault(); const was = YTV.muted ? 0 : S.ytVol; YTV.muted = false; ytVolume(was + (e.key === 'ArrowUp' ? 10 : -10)); return;
+  }
   if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; if (!spaceStrum(e.shiftKey)) S.playing ? stop() : start(); }
   else if (e.key === 'Escape' && S.playing && oneFingerOn()) stop();
   else if (/^Digit[1-7]$/.test(e.code)) fakeStrum(+e.code.slice(5), e.shiftKey);

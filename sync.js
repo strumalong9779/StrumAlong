@@ -47,6 +47,7 @@ function extApply() {
   $('ext-box') && $('ext-box').classList.toggle('hidden', !want);
   $('yt-terms') && $('yt-terms').classList.toggle('hidden', want);
   $('src-seg') && $('src-seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', (b.dataset.src === 'ext') === EXT.on));
+  if (typeof renderYtVolume === 'function') renderYtVolume();
   extRender();
 }
 
