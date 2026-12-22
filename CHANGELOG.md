@@ -3,6 +3,10 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.27.2 — December 2026
+- **Fixed: the lane froze for up to a second in Rock Out.** In songs recorded without a click (Let It Be, Against the Wind, and Listener songs with a beat map), every small change in the record's tempo moved the lane to the wrong place, more so later in the song; it then stood still until the record caught up. The lane now stays with the record, and strums are graded against the right moment.
+- **Lighter on slower computers:** with browser zoom or a scaled display, the lane was rebuilt from scratch on every frame. Now only when its size changes.
+
 ## 1.27.1 — December 2026
 - **🔉 Video volume in Rock Out.** A new **Video** slider next to Vol sets how loud the record is, while it plays: loud at first to learn the song, then down so you hear your own chords. **↑ and ↓** do the same from the keyboard. It's remembered, and it follows YouTube's own volume and mute buttons. (Not shown with 🔊 Another app: use that app's volume.)
 - After you drag any slider in the top bar, Space strums again straight away (before, the slider kept the keyboard until you clicked somewhere else).

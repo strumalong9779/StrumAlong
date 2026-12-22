@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.27.1';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.27.2';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -1246,7 +1246,8 @@ function renderAll() { lastKey = ''; renderControls(); renderNow(); renderSide()
 const lane = $('lane'), ctx2d = lane.getContext('2d');
 function drawLane() {
   const dpr = window.devicePixelRatio || 1, W = lane.clientWidth, H = lane.clientHeight;
-  if (lane.width !== W * dpr) { lane.width = W * dpr; lane.height = H * dpr; }
+  const cw = Math.round(W * dpr), ch = Math.round(H * dpr);   // whole pixels: with browser zoom W * dpr is a fraction, and never matched
+  if (lane.width !== cw || lane.height !== ch) { lane.width = cw; lane.height = ch; }
   const g = ctx2d; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   if (S.mode === 'free') return drawFree(g, W, H);
   if (!S.slots.length) return;
@@ -1464,7 +1465,10 @@ function ytSync() {
   if (st !== YT.PlayerState.PLAYING) { S.t0 += dt; S.countInUntil = Math.max(S.countInUntil || 0, now); return; }   // hold while paused/buffering
   const rate = YTV.player.getPlaybackRate() || 1, vt = YTV.player.getCurrentTime();
   const tempo = ytLocalTempo(vt) * rate;
-  if (Math.abs(S.tempo - tempo) > (S.song.youtube.beats ? 0.3 : 0.01)) { S.tempo = tempo; renderControls(); }
+  if (Math.abs(S.tempo - tempo) > (S.song.youtube.beats ? 0.3 : 0.01)) {
+    const pos = (now - S.t0) / beatMs();   // a new tempo must not move the lane: keep the beat we're on
+    S.tempo = tempo; S.t0 = now - pos * beatMs(); renderControls();
+  }
   const beat = ytBeatAt(vt);
   const want = now - beat * beatMs();
   // The lane never scrolls backwards: if the video is behind the clock, the lane waits for it
