@@ -10,6 +10,9 @@
 const SHEETS_KEY = 'rockSheets';
 const sheetStore = () => store.get(SHEETS_KEY, {});
 function sheetFor(id) { return id ? sheetStore()[id] || null : null; }
+// "Words only": the sheet's chords are used to time the words, but StrumAlong's own chords stay.
+const wordsOnly = id => !!store.get('rockSheetWords', {})[id];
+function setWordsOnly(id, on) { const all = store.get('rockSheetWords', {}); if (on) all[id] = 1; else delete all[id]; store.set('rockSheetWords', all); }
 function setSheet(id, text) {
   const all = sheetStore();
   if (text) all[id] = text; else delete all[id];
@@ -87,7 +90,7 @@ function alignOnce(ev, runs, shift) {
 }
 
 // ---- merge: the song's timing, the sheet's chords and words ----
-function mergeSheet(song, text) {
+function mergeSheet(song, text, keepChords) {
   const { ev } = sheetEvents(text);
   if (ev.length < 4) throw new Error('No chords found in that text. Paste a chord sheet with chords above the words (or ChordPro).');
   const cells = song.lines.flat().map(([c]) => c);
@@ -129,6 +132,7 @@ function mergeSheet(song, text) {
     if (k > 0 && e < cells.length && e - k <= 4) for (let x = k; x < e; x++) chord[x] = chord[k - 1];
     k = e;
   }
+  if (keepChords) cells.forEach((c, k) => { chord[k] = c; });
   // lines: a new line where a sheet line starts, otherwise every 8 cells
   const lines = []; let cur = [];
   cells.forEach((_, k) => {
@@ -139,9 +143,9 @@ function mergeSheet(song, text) {
   if (cur.length) lines.push(cur);
 
   const moved = best.shift ? ` · moved ${best.shift <= 6 ? 'up ' + best.shift : 'down ' + (12 - best.shift)} to match the record` : '';
-  const report = `${placed}/${ev.length} sheet chords lined up · ${Math.round(100 * agree / Math.max(1, placed))}% agree with the Listener${moved}`;
+  const report = keepChords ? `Words from your sheet, StrumAlong's chords (${placed} of ${ev.length} places lined up)` : `${placed}/${ev.length} sheet chords lined up · ${Math.round(100 * agree / Math.max(1, placed))}% agree with the Listener${moved}`;
   const merged = { ...song, lines, verses: [{ name: 'Whole song' }], withSheet: true };
-  return { song: merged, report };
+  return { song: merged, report, placed: placed / ev.length, agree: agree / Math.max(1, placed) };
 }
 
 // ---- hook into the app ----
@@ -167,7 +171,7 @@ function applyRockSheet(song) {
   if (song.sheetOf) {
     const text = sheetFor(song.sheetOf);
     if (text) {
-      try { const r = mergeSheet(song, text); S.sheetReport = r.report; out = r.song; }
+      try { const r = mergeSheet(song, text, wordsOnly(song.sheetOf)); S.sheetReport = r.report; out = r.song; }
       catch (err) { S.sheetReport = 'Chord sheet not used: ' + err.message; }
     }
   }
@@ -177,7 +181,9 @@ function applyRockSheet(song) {
 function renderSheetBtn(song) {
   const b = document.getElementById('sheet-btn'); if (!b) return;
   b.textContent = song.sheetOf ? '📋 Change or remove my chord sheet'
-    : sheetFor(songIdOf(song)) ? '📋 Go to the version with my chord sheet' : '📋 Add a chord sheet (for the words)';
+    : sheetFor(songIdOf(song)) ? '📋 Go to the version with my chord sheet' : '🔎 Find the words (and chords)';
+  const mb = document.getElementById('sheet-mode');
+  if (mb) { mb.classList.toggle('hidden', !song.sheetOf); mb.textContent = wordsOnly(song.sheetOf) ? '🎸 Use the sheet’s chords too' : '🎸 Words only: keep StrumAlong’s chords'; }
   const st = document.getElementById('sheet-status'); if (st) st.textContent = S.sheetReport || '';
 }
 const curEntry = () => S.songs.find(x => x.id === store.get('song', null));
@@ -186,10 +192,11 @@ function pickSong(id) {
   const x = S.songs.find(s => s.id === id); if (!x) return;
   fillSongPicker(); $('song-pick').value = id; store.set('song', id); useSong(x.song);
 }
-function openSheetDlg() {
+function openSheetDlg(type) {
   const x = curEntry(); if (!x?.song?.youtube) return;
   const baseId = baseIdOf(x);
   if (!x.song.sheetOf && sheetFor(baseId)) { pickSong(sheetEntryId(baseId)); return; }   // already has a sheet: go there
+  if (!sheetFor(baseId) && type !== true && typeof openFind === 'function') { openFind(true, true); return; }   // none yet: help find one
   document.getElementById('sheet-song').textContent = S.songs.find(s => s.id === baseId)?.song.title || x.song.title;
   document.getElementById('sheet-text').value = sheetFor(baseId) || '';
   document.getElementById('sheet-msg').textContent = '';
@@ -197,12 +204,14 @@ function openSheetDlg() {
   document.getElementById('sheet-dlg').showModal();
 }
 function removeSheet(baseId) {
-  setSheet(baseId, null);
+  setSheet(baseId, null); setWordsOnly(baseId, false);
   S.songs = S.songs.filter(s => s.id !== sheetEntryId(baseId));
 }
 function initSheetUI() {
   const btn = document.getElementById('sheet-btn'); if (!btn) return;
-  btn.onclick = openSheetDlg;
+  btn.onclick = () => openSheetDlg();
+  document.getElementById('sheet-find').onclick = () => { document.getElementById('sheet-dlg').close(); openFind(true); };
+  document.getElementById('sheet-mode').onclick = () => { const x = curEntry(); if (!x?.song?.sheetOf) return; if (S.playing) stop(); setWordsOnly(x.song.sheetOf, !wordsOnly(x.song.sheetOf)); pickSong(x.id); };
   document.getElementById('sheet-cancel').onclick = () => document.getElementById('sheet-dlg').close();
   document.getElementById('sheet-remove').onclick = () => {
     const x = curEntry(); if (!x) return;

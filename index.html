@@ -462,7 +462,7 @@
         <div id="ext-pick" class="ext-pick"></div>
         <div class="ext-small"><b>Experimental.</b> StrumAlong listens, finds where you are in the song and keeps the lane in step: start mid-song, pause, skip, it follows. Keys: <b>T</b> tap the first beat · <b>←</b> <b>→</b> nudge 50 ms · <b>L</b> lock again. The microphone is only analysed live: <b>never recorded, saved or sent</b>. The Tempo slider can't slow another app's music.<br><b>Use legitimate music only:</b> your own subscription or purchase, used within that service's terms. You're responsible for how you use it: see the <a href="https://github.com/strumalong9779/StrumAlong#terms-of-use" target="_blank" rel="noopener">Terms of use</a>.</div>
       </div>
-      <div id="yt-note"><span class="yt-about"><b>🎸 Rock Out</b> · plays along with the artist's official video on YouTube · use ▶ Listen or Fixed tempo · the Tempo slider slows it down<br></span><span style="display:inline-block;margin:6px 0 2px"><button id="sheet-btn" type="button">📋 Add a chord sheet (for the words)</button> <span id="sheet-status"></span></span><br><span id="yt-terms">Uses YouTube's player: by playing you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> · </span><a href="https://github.com/strumalong9779/StrumAlong/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></div>
+      <div id="yt-note"><span class="yt-about"><b>🎸 Rock Out</b> · plays along with the artist's official video on YouTube · use ▶ Listen or Fixed tempo · the Tempo slider slows it down<br></span><span style="display:inline-block;margin:6px 0 2px"><button id="sheet-btn" type="button">🔎 Find the words (and chords)</button> <button id="sheet-mode" type="button" class="hidden"></button> <span id="sheet-status"></span></span><br><span id="yt-terms">Uses YouTube's player: by playing you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> · </span><a href="https://github.com/strumalong9779/StrumAlong/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></div>
     </div>
 
     <div id="lane-wrap" class="panel" style="padding:10px">
@@ -496,7 +496,7 @@
   <div class="kbd" style="margin-bottom:10px">Click a name to rename it. <b>Delete</b> removes the song (click twice).</div>
   <div id="mg-list"></div>
   <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px">
-    <button id="mg-add">📂 Add song…</button>
+    <span><button id="mg-find" type="button" onclick="document.getElementById('manage-dlg').close(); openFind(false)">🔎 Find a song…</button> <button id="mg-add">📂 Add song…</button></span>
     <button id="mg-done" class="primary">Done</button>
   </div>
 </dialog>
@@ -506,7 +506,7 @@
   <textarea id="sheet-text" spellcheck="false" style="width:100%; height:300px; background:#0e1116; color:var(--fg); border:1px solid #3a404b; border-radius:8px; padding:8px; font:12px/1.4 ui-monospace,Menlo,monospace"></textarea>
   <div id="sheet-msg" style="color:var(--bad); min-height:1.4em; margin-top:6px"></div>
   <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px">
-    <button id="sheet-remove">Remove sheet</button>
+    <span><button id="sheet-remove">Remove sheet</button> <button id="sheet-find" type="button">🔎 Find another</button></span>
     <span><button id="sheet-cancel">Cancel</button> <button id="sheet-use" class="primary">Use this sheet</button></span>
   </div>
 </dialog>
@@ -533,7 +533,7 @@
       <div class="row"><label>Name <input id="hum-title" maxlength="40"></label>
         <label title="Keep your humming as a 🎤 track in the 🎚 Studio for this song"><input type="checkbox" id="hum-keep"> keep my humming as a Studio track</label>
         <button id="hum-save" type="button" class="primary">💾 Save as a song</button></div>
-      <div class="hum-small">Saved songs are yours: play along, sing it with the 🎙 singing corrector, add words with 📋 Add a chord sheet, record it in the 🎚 Studio and save an MP3. A tune you made up is yours to share. If you hum someone else's song, the tune is still theirs: fine to play with, but not yours to publish.</div>
+      <div class="hum-small">Saved songs are yours: play along, sing it with the 🎙 singing corrector, drop a text file of your words on the window to add them, record it in the 🎚 Studio and save an MP3. A tune you made up is yours to share. If you hum someone else's song, the tune is still theirs: fine to play with, but not yours to publish.</div>
     </div>
     <div class="hum-small">The microphone is used only while you hum. Your humming stays in this browser, and only if you keep it as a Studio track.</div>
   </div>
@@ -567,7 +567,7 @@
 </div>
 <script>
   // Always load the newest code (otherwise Chrome may reuse a stale cached copy).
-  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js', 'studio.js', 'hum.js', 'beat.js', 'guides.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
+  for (const f of ['app.js', 'importer.js', 'sheet.js', 'singer.js', 'keys.js', 'sync.js', 'studio.js', 'hum.js', 'beat.js', 'guides.js', 'find.js']) document.write(`<script src="${f}?t=${Date.now()}"><\/script>`);
 </script>
 <!-- Anonymous visit count (GoatCounter: no cookies, nothing personal). Not counted when run from your own computer. -->
 <script data-goatcounter="https://strumalong.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>

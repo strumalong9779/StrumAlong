@@ -3,6 +3,13 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.28.0 — December 2026
+- **🔎 Find the words, the easy way.** Under a Rock Out video, click **🔎 Find the words (and chords)**: a search opens in a new tab with the song and artist filled in. Copy the page you like (select all, copy; StrumAlong picks the sheet out of the menus and adverts), come back, and the words load by themselves, in time with the record.
+- **Words only.** Keep StrumAlong's own chords and take just the words, or use the sheet's chords too. Switch any time with the button under the video.
+- **🔎 Find a song's chords…** in the song menu does the same for any song and adds it to your songs.
+- It checks what you copied: a page without chords, or one that looks like a different song, is turned down with a reason.
+- StrumAlong doesn't fetch sheets from any website, and what you copy stays in your browser.
+
 ## 1.27.4 — December 2026
 - **A real count-in for Rock Out.** Every Rock Out song now starts with a full bar of 1-2-3-4, with clicks and big numbers, and then the record joins on its own beat. Before, the lead-in was whatever the video had before its first chord, and some records (Let It Be) have none, so the song just started. The clicks don't depend on the Video slider, so you get them with the record turned down too.
 - **Restart** now stops the video as well.
