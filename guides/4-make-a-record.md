@@ -7,7 +7,7 @@
 
 1. **Pick the song** in the song menu.
 2. **Headphones on.** Choose **Computer** in the Sound row.
-3. **Play with the Space bar** (or a guitar or keyboard): open **⚙ Settings** and tick **☝️ One-finger wonder**. Space then strums the right chord, like in guide 1.
+3. **Play with the Space bar** (or a guitar or keyboard): Space strums the right chord, like in guide 1.
 
 ## Record the tracks
 
@@ -15,7 +15,7 @@
 
 4. **Click 🎚 Studio** at the top.
 5. **Track 1, guitar:** click **＋ 🎸🎹 What I play** (①). A one-bar count-in, then the song starts. Play along with Space. Click **⏹** to stop.
-6. **Track 2, piano:** open **⚙ Settings → Chord sound → 🎹 Piano** and pick a **Piano pattern** (see below). Back in the 🎚 Studio, click **＋ 🎸🎹 What I play** again. Track 1 plays while you record.
+6. **Track 2, piano:** click **⚙ Settings → 🎹 Keyboard** (that switches the chord sound to Piano) and pick a **Piano pattern** (see below). Back in the 🎚 Studio, click **＋ 🎸🎹 What I play** again. Track 1 plays while you record.
 7. **Track 3, your voice:** click **＋ 🎤 Voice / mic** and sing. The first time, Chrome asks for the microphone: click **Allow**. With **🎙 Singing corrector** on, you're recorded in tune.
 
 ![Chord sound and Piano pattern in Settings](img/g4-chord-sound.png)

@@ -21,9 +21,9 @@
 
 ## Piano patterns
 
-6. **Chord sound → 🎹 Piano** (④), then pick a **Piano pattern**: Block chords, Rock pulse, Oom-pah, Ballad, Alberti or Arpeggio.
+6. **Chord sound** is on **🎹 Piano** (④): the 🎹 Keyboard button switches it for you. Pick a **Piano pattern**: Block chords, Rock pulse, Oom-pah, Ballad, Alberti or Arpeggio.
 7. **Press a key** on each block and the piano keeps the pattern going until the next chord. No keyboard handy? The Space bar works too.
-8. **Piano plays from** (⑤): **The keyboard** plays the patterns from the keyboard's own speaker; **The computer** plays them on the computer.
+8. **Piano plays from** (⑤): **The keyboard** plays the patterns from the keyboard's own speaker (a Casio, Yamaha or Kawai on USB is found by itself; the line under the settings says where the piano plays); **The computer** plays them on the computer.
 
 ## Play
 

@@ -20,9 +20,9 @@ That's it: you're playing along with the band.
 
 - **Up-strums:** **Shift + Space**. The little arrows on each block show down or up.
 - **Hear yourself better:** turn the record down with the **Video** slider, or press **↓** while you play (**↑** turns it up). Loud helps at first; quieter lets your own chords through.
-- **Another song:** pick one from the song menu at the top left. The Rock Out songs play along with the record. The folk songs (Kumbaya, Oh! Susanna and more) have a computer band; for those, choose **Computer** in the Sound row, open **⚙ Settings** and tick **☝️ One-finger wonder**, and Space plays the chords there too.
+- **Another song:** pick one from the song menu at the top left. The Rock Out songs play along with the record. The folk songs (Kumbaya, Oh! Susanna and more) have a computer band; Space plays them the same way. (If Space doesn't strum, choose **Computer** in the Sound row.)
 - Rock Out songs play in **Fixed tempo** (②): the record sets the pace. On the folk songs, **Follow me** waits for you instead.
-- **Piano instead of guitar:** **⚙ Settings → Chord sound → 🎹 Piano**.
+- **Piano instead of guitar:** **⚙ Settings → 🎹 Keyboard**.
 
 ## If something's off
 
