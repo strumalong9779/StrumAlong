@@ -10,6 +10,7 @@ The app shows its version next to its name; update `APP_VERSION` in `app.js` and
 - **🎹 The piano finds your keyboard by itself.** With the Piano sound, a USB keyboard with its own speaker (Casio, Yamaha, Kawai) plays it straight away. Before, that needed the key lights, 1-key chords or One-finger wonder turned on. ⚙ Settings → 🎹 Keyboard now says where the piano plays from.
 - **Fixed: 🎹 1-key chords, and One-finger wonder on a keyboard,** did nothing unless Keyboard view or the key lights were also on, and one key press could start the chord twice.
 - User Guide and Technical Guide (PDF) brought up to date.
+- **Documentation refresh (after the release, no change to the app):** all four PDF guides rebuilt with new pictures, now covering Tap a beat, the 📖 Guides button and the Video slider; the first-time steps for the downloaded copy on a Mac corrected (System Settings → Privacy & Security → Open Anyway); new pictures in the step-by-step guides.
 
 ## 1.27.2 — December 2026
 - **Fixed: the lane froze for up to a second in Rock Out.** In songs recorded without a click (Let It Be, Against the Wind, and Listener songs with a beat map), every small change in the record's tempo moved the lane to the wrong place, more so later in the song; it then stood still until the record caught up. The lane now stays with the record, and strums are graded against the right moment.
