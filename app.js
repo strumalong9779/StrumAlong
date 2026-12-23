@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.28.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.29.0';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -737,7 +737,7 @@ async function pinSpeakers(askIfNeeded = false) {
 navigator.mediaDevices?.addEventListener?.('devicechange', () => pinSpeakers());
 function start() {
   if (!S.song) return;
-  if (S.demo || S.pos >= S.slots.length || S.slots.every(x => x.res)) resetRun();
+  if (S.demo || S.mode === 'fixed' || S.pos >= S.slots.length || S.slots.every(x => x.res)) resetRun();   // Fixed tempo always starts at the top: clean marks
   ensureAudio();
   S.playing = true;
   $('start').textContent = 'Stop';
@@ -821,7 +821,7 @@ function playMelodyNote(midi, at, dur) {
   S.voices.mel = { src, g };
 }
 // The Mac strums the song: in Listen, and in Fixed tempo when Backing is ticked.
-const backingOn = () => !ytSong() && (S.demo || (S.backing && S.mode === 'fixed'));
+const backingOn = () => !ytSong() && (S.demo || (S.backing && S.mode === 'fixed' && !S.auto));
 // ---------- strum patterns ----------
 // One character per eighth note across one bar: D = down-strum, U = up-strum, B = bass note (root),
 // A = alternate bass note, . = rest. A song can set its own "pattern" (and "swing": true for a shuffle).
@@ -1096,7 +1096,7 @@ function renderControls() {
   $('tempo-val').textContent = `${+(+S.tempo).toFixed(1)} BPM` + (Math.abs(S.tempo - normal) < 0.05 ? ' (normal)' : ` · ${Math.round(100 * S.tempo / normal)}%`);
   const free = S.mode === 'free';
   $('tempo-ctl').classList.toggle('hidden', free);   // tempo applies to Fixed tempo and Listen
-  ['start', 'listen', 'restart', 'verse-pick'].forEach(id => $(id).classList.toggle('hidden', free));
+  ['start', 'listen', 'restart', 'verse-pick', 'auto-btn'].forEach(id => $(id)?.classList.toggle('hidden', free));
   $('spb').parentElement.classList.toggle('hidden', free);
   $('click-ctl').classList.toggle('hidden', S.mode !== 'fixed');
   $('backing-ctl').classList.toggle('hidden', S.mode !== 'fixed');
@@ -1154,7 +1154,7 @@ function renderNow() {
     ? (oneFingerOn() ? '⌨️ Press Space to start — then Space to strum along (Shift+Space = up, Esc = stop)'
       : S.mode === 'follow' ? (spaceOn() ? 'Strum, or press Space on each block — the song waits for you (Esc = stop)' : 'Strum to begin — the song waits for you')
       : spaceOn() ? 'Press Start or Space — one bar count-in, then strum or press Space on each block (Esc = stop)' : 'Press Start — one bar count-in')
-    : `${spaceOn() ? '⌨️ Space = strum · ' : ''}${f ? FRET_NAMES[f] + ' fret · ' : 'not set up in Easy Chord · '}${doneCount}/${S.slots.length}`;
+    : `${S.auto && timed() ? '✨ Auto-strum · Space = take over · ' : spaceOn() ? '⌨️ Space = strum · ' : ''}${f ? FRET_NAMES[f] + ' fret · ' : 'not set up in Easy Chord · '}${doneCount}/${S.slots.length}`;
   const nc = nextChange(i);
   if (nc) {
     $('next-dot').style.background = chordColor(nc.chord);
@@ -1264,7 +1264,7 @@ function drawLane() {
   // missed slots (fixed mode)
   if (timed()) {
     const lim = Math.floor(p - 0.5);
-    for (let k = 0; k <= lim && k < S.slots.length; k++) if (!S.slots[k].res && !S.demo) { S.slots[k].res = 'miss'; S.stats.miss++; renderSide(); }
+    for (let k = 0; k <= lim && k < S.slots.length; k++) if (!S.slots[k].res && !S.demo) { if (S.slots[k].auto) { S.slots[k].res = 'auto'; continue; } S.slots[k].res = 'miss'; S.stats.miss++; renderSide(); }
     if (p > S.slots.length + 0.5) finish();
   }
 
@@ -1525,6 +1525,7 @@ function loop() {
   ytSync();
   scheduleClicks();
   scheduleDemo();
+  if (typeof autoTick === 'function') autoTick();
   scheduleBand();
   scheduleMelody();
   voxTick();

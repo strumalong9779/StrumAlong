@@ -3,6 +3,11 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.29.0 — December 2026
+- **✨ Auto-strum: hear it played perfectly.** Press **✨ Auto-strum** (or **A**) and StrumAlong strums for you, right on the beat, in the chord sound and strum style you picked, along with the record and the words. Works on every song. Turn **Video** down to hear just your chords.
+- **Take over any time:** press **Space** and you're playing. Press **A** to hand it back.
+- **Fixed:** in Fixed tempo, Stop and then Start kept the marks from the last try, so the new one wasn't scored properly.
+
 ## 1.28.0 — December 2026
 - **🔎 Find the words, the easy way.** Under a Rock Out video, click **🔎 Find the words (and chords)**: a search opens in a new tab with the song and artist filled in. Copy the page you like (select all, copy; StrumAlong picks the sheet out of the menus and adverts), come back, and the words load by themselves, in time with the record.
 - **Words only.** Keep StrumAlong's own chords and take just the words, or use the sheet's chords too. Switch any time with the button under the video.
