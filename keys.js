@@ -75,7 +75,7 @@ function klEasyKey(note, vel, on) {
   if (KL.held.has(note)) return;
   const ns = now.pcs.map(pc => 60 + pc);                    // the chord from middle C up; your own key is the bass
   const t = performance.now();
-  if (S.inst === 'piano') {                                 // 🎹 piano sound: the key starts a piano pattern instead of a held chord
+  if (S.inst === 'piano' && !(KL.easy && S.instAuto && KL.out)) {     // 🎹 piano sound (1-key chords keep their own sound unless you picked Piano yourself): the key starts a piano pattern instead of a held chord
     KL.held.set(note, []);
     playPianoPattern(now.name, 'down', vel, t);
   } else {
@@ -85,10 +85,12 @@ function klEasyKey(note, vel, on) {
   // what StrumAlong scores: the chord that's due if you hit its root, otherwise the major chord on the key you pressed
   const judged = rootKey ? ns : [0, 4, 7].map(i => note + i);
   judged.forEach(n => setTimeout(() => onNote(n, vel, t, -2), 0));   // -2: from a keyboard key (the sound is already taken care of)
+  return true;                                              // this key is dealt with: don't count it again as a plain note
 }
 function klPick() {
   if (!KL.access) return null;
   const outs = [...KL.access.outputs.values()].filter(o => o.state !== 'disconnected');
+  KL.auto = false;
   KL.out = outs.find(o => /casio/i.test(o.name)) || outs.find(o => !/iac|through|network/i.test(o.name)) || null;
   klStatus(); return KL.out;
 }
@@ -99,6 +101,26 @@ async function klConnect() {
     KL.access.addEventListener('statechange', () => { const had = KL.out; klPick(); if (KL.out && KL.out !== had) { KL.lit = []; klShow(kbdChord(KBD.nowName)); } });
     KL.err = null; klPick();
   } catch (e) { KL.err = 'MIDI blocked: allow MIDI devices for this site in Chrome'; klStatus(); }
+}
+// 🎹 Piano sound with "Piano plays from: The keyboard": find the keyboard by itself, no other option needed. Only
+// keyboards known to have their own speaker (a MIDI controller without one would just be silent), and never the guitar.
+const KL_SPEAKER = /casio|yamaha|kawai|digital (piano|keyboard)/i;
+const klWanted = () => KL.on || KL.easy || S.oneFinger;   // options that connect the keyboard themselves
+async function klAutoPiano() {
+  if (!navigator.requestMIDIAccess) return;
+  if (S.inst !== 'piano' || S.pianoOut === 'computer') { if (KL.auto && !klWanted()) KL.out = null; KL.auto = false; klStatus(); return; }
+  if (!KL.out || KL.auto) {
+    try {
+      KL.access ||= await navigator.requestMIDIAccess({ sysex: false });
+      if (!KL.autoOn) { KL.autoOn = true; KL.access.addEventListener('statechange', klAutoPiano); }   // plugged in or unplugged later
+      if (S.inst !== 'piano' || S.pianoOut === 'computer') return;                                     // changed while we waited
+      if (!KL.out || KL.auto) {
+        const o = [...KL.access.outputs.values()].find(x => x.state !== 'disconnected' && KL_SPEAKER.test(x.name)) || null;
+        if (o !== KL.out) { KL.out = o; KL.auto = !!o; klSetTone(); }
+      }
+    } catch {}
+  }
+  klStatus();
 }
 function klOff() {
   if (KL.out) for (const [ch, n] of KL.lit) { try { KL.out.send([0x80 | (ch - 1), n, 0]); } catch {} }
@@ -122,20 +144,25 @@ function klRelight() {
 function klEcho(ch, d) {
   if (!KL.on && !KL.easy && !kbOneFinger()) return false;
   if (ch === KL.rch - 1 || ch === KL.lch - 1 || ch === KL_PLAY_CH - 1 || ch === 6) return true;   // 6 = channel 7, piano patterns
-  if ((KL.easy || kbOneFinger()) && d) { const st = d[0] & 0xf0; if (st === 0x90 && d[2] > 0) klEasyKey(d[1], d[2], true); else if (st === 0x80 || st === 0x90) klEasyKey(d[1], 0, false); }
+  let done = false;
+  if ((KL.easy || kbOneFinger()) && d) { const st = d[0] & 0xf0; if (st === 0x90 && d[2] > 0) done = !!klEasyKey(d[1], d[2], true); else if (st === 0x80 || st === 0x90) klEasyKey(d[1], 0, false); }
   clearTimeout(KL.relightT); KL.relightT = setTimeout(klRelight, 350);   // you played: light the chord again once you let go
-  return false;
+  if (done) L.lastUsbNote = performance.now();
+  return done;
 }
 function klStatus() {
   const el = $('kl-status'); if (!el) return;
-  el.textContent = !KL.on ? '' : KL.err ? KL.err : KL.out ? `lighting keys on ${KL.out.name}` : 'plug in a keyboard with lighted keys (USB)';
+  const lights = !KL.on ? '' : KL.err ? KL.err : KL.out ? `lighting keys on ${KL.out.name}` : 'plug in a keyboard with lighted keys (USB)';
+  const piano = S.inst !== 'piano' ? '' : KL.out && S.pianoOut !== 'computer' ? `piano plays from ${KL.out.name}` : 'piano plays from the computer' + (S.pianoOut !== 'computer' ? ' (no keyboard with a speaker found on USB)' : '');
+  el.textContent = [piano, lights].filter(Boolean).join(' · ');
 }
 window.addEventListener('pagehide', klOff);
 
 function kbdRender(force) {
   const card = $('kbd-card'); if (!card) return;
   card.classList.toggle('hidden', !KBD.on);
-  if (!KBD.on && !KL.on) return;
+  // 1-key chords and a ticked One-finger wonder need to know the chord too, with nothing to draw or light
+  if (!KBD.on && !KL.on && !KL.easy && !(S.oneFinger && !isRock())) { KBD.nowName = KBD.nextName = KL.litName = ''; KL.litIdx = null; return; }
   const nowName = ($('now-chord')?.textContent || '').trim();
   const nextName = ($('next-name')?.textContent || '').trim();
   // the keys to light: the block KL.lead ahead (timed modes), lit again at every new block (the keyboard
@@ -190,7 +217,16 @@ function initSetTabs() {
     $('set-guitar').classList.toggle('hidden', t !== 'guitar'); $('set-keys').classList.toggle('hidden', t !== 'keys');
     store.set('setTab', t); if (typeof keepOnScreen === 'function') keepOnScreen($('settings-panel'));
   };
-  tabs.onclick = e => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); show(b.dataset.tab); } };
+  tabs.onclick = e => { const b = e.target.closest('button'); if (b) { e.stopPropagation(); show(b.dataset.tab); sound(b.dataset.tab); } };
+  // 🎹 Keyboard gives you a piano, 🎸 Guitar a guitar. Chord sound (below) can still be changed on its own afterwards.
+  const sound = t => { const inst = t === 'keys' ? 'piano' : 'guitar', sel = $('inst'); if (S.inst !== inst) { sel.value = inst; sel.onchange({ target: sel }); S.instAuto = true; store.set('instAuto', true); } };
+  // Chose Keyboard before the button did this, and never picked a chord sound: you wanted the piano.
+  if (store.get('setTab', null) === 'keys' && store.get('tabPicked', null) === null && store.get('inst', null) === null && (KBD.on || KL.on || KL.easy)) {
+    S.inst = 'piano'; S.instAuto = true; store.set('inst', 'piano'); store.set('instAuto', true); $('inst').value = 'piano'; showInst();
+    window.addEventListener('pointerdown', () => loadPiano(), { once: true });   // sound may only start after a click or key
+  }
+  store.set('tabPicked', true);
+  if (S.inst === 'piano') klAutoPiano();
   show(store.get('setTab', null) || (KBD.on || KL.on || KL.easy ? 'keys' : 'guitar'));
 }
 initKeys();

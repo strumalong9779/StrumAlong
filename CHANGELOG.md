@@ -3,6 +3,14 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.27.3 — December 2026
+- **⌨️ Space strums on every song.** The folk songs, songs you add and songs you hum now work like the Rock Out songs: Space starts the song, then Space strums the chord that's due (Shift+Space = up) and **Esc stops**. No setting to turn on. (Before, Space only strummed on a folk song with One-finger wonder ticked; otherwise it stopped the song.) Works with Sound = Computer or Silent.
+- **☝️ One-finger wonder** is now only about real instruments: with it off, a guitar still sounds the fret you hold, so learners hear their mistakes.
+- **⚙ Settings: the 🎹 Keyboard button switches the chord sound to Piano, and 🎸 Guitar switches it back.** Before, they only changed which settings you saw. Chord sound can still be changed on its own.
+- **🎹 The piano finds your keyboard by itself.** With the Piano sound, a USB keyboard with its own speaker (Casio, Yamaha, Kawai) plays it straight away. Before, that needed the key lights, 1-key chords or One-finger wonder turned on. ⚙ Settings → 🎹 Keyboard now says where the piano plays from.
+- **Fixed: 🎹 1-key chords, and One-finger wonder on a keyboard,** did nothing unless Keyboard view or the key lights were also on, and one key press could start the chord twice.
+- User Guide and Technical Guide (PDF) brought up to date.
+
 ## 1.27.2 — December 2026
 - **Fixed: the lane froze for up to a second in Rock Out.** In songs recorded without a click (Let It Be, Against the Wind, and Listener songs with a beat map), every small change in the record's tempo moved the lane to the wrong place, more so later in the song; it then stood still until the record caught up. The lane now stays with the record, and strums are graded against the right moment.
 - **Lighter on slower computers:** with browser zoom or a scaled display, the lane was rebuilt from scratch on every frame. Now only when its size changes.

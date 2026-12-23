@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.27.2';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.27.3';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -214,6 +214,9 @@ function heldChord(want) {
 const isRock = () => !!(S.song && S.song.youtube && S.song.youtube.id);
 function oneFingerWanted() { return isRock() ? S.oneFingerRock : S.oneFinger; }
 function oneFingerOn() { return oneFingerWanted() && (S.sound === 'mac' || S.sound === 'silent') && S.mode !== 'free'; }
+// ⌨️ Space strums the chord that's due on every song. (One-finger wonder is about real instruments: whether a guitar
+// or keyboard also always sounds right.) Not with Any instrument on: the microphone would hear the computer's strum.
+function spaceOn() { return oneFingerOn() || ((S.sound === 'mac' || S.sound === 'silent') && S.mode !== 'free' && !MIC.on); }
 function judgeChord(notes, want) {
   if (S.sound === 'finger') return identifyAny(notes);   // Natural: the real chord your fingers made
   if ((S.sound === 'mac' || S.sound === 'silent' || S.mode === 'free') && S.sound !== 'finger') { const hc = heldChord(want); if (hc) return hc; }
@@ -1148,8 +1151,9 @@ function renderNow() {
   const doneCount = S.slots.filter(s => s.res).length;
   $('now-sub').textContent = S.demo ? 'Listening — watch the frets and words' : !S.playing
     ? (oneFingerOn() ? '⌨️ Press Space to start — then Space to strum along (Shift+Space = up, Esc = stop)'
-      : S.mode === 'follow' ? 'Strum to begin — the song waits for you' : 'Press Start — one bar count-in')
-    : `${oneFingerOn() ? '⌨️ Space = strum · ' : ''}${f ? FRET_NAMES[f] + ' fret · ' : 'not set up in Easy Chord · '}${doneCount}/${S.slots.length}`;
+      : S.mode === 'follow' ? (spaceOn() ? 'Strum, or press Space on each block — the song waits for you (Esc = stop)' : 'Strum to begin — the song waits for you')
+      : spaceOn() ? 'Press Start or Space — one bar count-in, then strum or press Space on each block (Esc = stop)' : 'Press Start — one bar count-in')
+    : `${spaceOn() ? '⌨️ Space = strum · ' : ''}${f ? FRET_NAMES[f] + ' fret · ' : 'not set up in Easy Chord · '}${doneCount}/${S.slots.length}`;
   const nc = nextChange(i);
   if (nc) {
     $('next-dot').style.background = chordColor(nc.chord);
@@ -1188,8 +1192,8 @@ function renderLyrics(slot) {
 function renderSound() {
   const el = $('sound-status');
   if (S.sound === 'guitar') { el.innerHTML = ''; return; }
-  if (S.sound === 'silent') { el.innerHTML = '<b>Silent practice</b> — your strums make no sound but are still read and graded. Turn the guitar\'s volume knob down. Tip: Fixed tempo + Backing.' + (oneFingerOn() ? ' ⌨️ Or press <b>Space</b> to strum, <b>Esc</b> to stop.' : ''); return; }
-  const spaceTip = oneFingerOn() ? ' <span class="space-tip">⌨️ No instrument? Press <b>Space</b> to strum (Shift+Space = up), <b>Esc</b> to stop.</span>' : '';
+  if (S.sound === 'silent') { el.innerHTML = '<b>Silent practice</b> — your strums make no sound but are still read and graded. Turn the guitar\'s volume knob down. Tip: Fixed tempo + Backing.' + (spaceOn() ? ' ⌨️ Or press <b>Space</b> to strum, <b>Esc</b> to stop.' : ''); return; }
+  const spaceTip = spaceOn() ? ' <span class="space-tip">⌨️ No instrument? Press <b>Space</b> to strum (Shift+Space = up), <b>Esc</b> to stop.</span>' : '';
   const st = S.samplesState;
   el.innerHTML = st === 'ready'
     ? `<b>${S.sound === 'finger' ? 'Natural mode — Easy Chord ' + (L.easy === false ? 'off' : '(connect to turn it off)') + ', the computer plays every string as you play it' : 'Computer sound on'}</b> → ${S.speaker ? S.speaker : '<span style="color:var(--early)">the computer\'s current output</span>'}. Turn the guitar's volume knob all the way down so you only hear the clean strum.`
@@ -1936,11 +1940,11 @@ function voicing(chord) {
   const c = chordPCs(chord); if (!c) return [];
   return [40, 45, 50, 55, 59, 64].map(open => { for (let f = 0; f <= 4; f++) if (c.pcs.includes((open + f) % 12)) return open + f; return open; });
 }
-// ⌨️ Space-bar one-finger wonder: no instrument needed. With One-finger wonder on, while a song plays,
+// ⌨️ The Space bar: no instrument needed, on every song (Computer sound or Silent). While a song plays,
 // Space strums the chord that's due (Shift+Space = up strum) and you're graded on timing. Esc stops.
 // Returns false when it doesn't apply, so Space keeps its usual Play/Stop job.
 function spaceStrum(up) {
-  if (!oneFingerOn() || !S.playing || S.demo || !S.song) return false;
+  if (!spaceOn() || !S.playing || S.demo || !S.song) return false;
   if (document.activeElement && document.activeElement.tagName === 'BUTTON') document.activeElement.blur();   // Space mustn't also click a button
   const t = performance.now(), want = wantedChord(t);
   if (!want) return true;
@@ -2100,9 +2104,10 @@ $('band-lvl').oninput = e => { S.bandLevel = +e.target.value; store.set('bandLev
 $('inst').value = S.inst; $('piano-style').value = S.pianoStyle; $('piano-out').value = S.pianoOut;
 const showInst = () => { $('piano-style-row').classList.toggle('hidden', S.inst !== 'piano'); $('strum-style-row').classList.toggle('hidden', S.inst === 'piano'); };
 showInst();
-$('inst').onchange = e => { S.inst = e.target.value; store.set('inst', S.inst); S.stylePat = null; showInst(); if (S.inst === 'piano') loadPiano(); };
+S.instAuto = store.get('instAuto', false);   // true: the 🎹 Keyboard / 🎸 Guitar button chose the sound, not the Chord sound menu
+$('inst').onchange = e => { S.inst = e.target.value; store.set('inst', S.inst); S.instAuto = false; store.set('instAuto', false); S.stylePat = null; showInst(); if (S.inst === 'piano') loadPiano(); if (typeof klAutoPiano === 'function') klAutoPiano(); };
 $('piano-style').onchange = e => { S.pianoStyle = e.target.value; store.set('pianoStyle', S.pianoStyle); S.stylePat = null; };
-$('piano-out').onchange = e => { S.pianoOut = e.target.value; store.set('pianoOut', S.pianoOut); };
+$('piano-out').onchange = e => { S.pianoOut = e.target.value; store.set('pianoOut', S.pianoOut); if (typeof klAutoPiano === 'function') klAutoPiano(); };
 if (S.inst === 'piano') window.addEventListener('pointerdown', () => loadPiano(), { once: true });
 $('strum-style').value = S.strumStyle;
 $('strum-style').onchange = e => { S.strumStyle = e.target.value; store.set('strumStyle', S.strumStyle); S.stylePat = null; };
@@ -2148,7 +2153,7 @@ window.addEventListener('keydown', e => {
     e.preventDefault(); const was = YTV.muted ? 0 : S.ytVol; YTV.muted = false; ytVolume(was + (e.key === 'ArrowUp' ? 10 : -10)); return;
   }
   if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; if (!spaceStrum(e.shiftKey)) S.playing ? stop() : start(); }
-  else if (e.key === 'Escape' && S.playing && oneFingerOn()) stop();
+  else if (e.key === 'Escape' && S.playing && spaceOn()) stop();
   else if (/^Digit[1-7]$/.test(e.code)) fakeStrum(+e.code.slice(5), e.shiftKey);
   else if (e.key === 'ArrowRight' && S.mode === 'follow') { S.pos = Math.min(S.slots.length - 1, S.pos + 1); renderAll(); }
   else if (e.key === 'ArrowLeft' && S.mode === 'follow') { S.pos = Math.max(0, S.pos - 1); S.slots[S.pos].res = null; renderAll(); }

@@ -283,7 +283,7 @@
   <div class="grp"><button id="start" class="primary">Start</button><button id="listen">▶ Listen</button><button id="restart">Restart</button>
     <button id="studio-btn" type="button" title="🎚 Studio: record your own tracks (what you play, and your voice) over this song, mix them with a volume for each, and save the mix as an MP3. Stays in this browser.">🎚 Studio</button>
     <div id="studio-panel" class="hidden">
-      <div class="row"><b>🎚 Studio</b> <span>· record your own tracks over this song</span><button id="stu-play" type="button" style="margin-left:auto" title="Play the song with your tracks (Space works too)">▶ / ■ Play mix</button></div>
+      <div class="row"><b>🎚 Studio</b> <span>· record your own tracks over this song</span><button id="stu-play" type="button" style="margin-left:auto" title="Play the song with your tracks">▶ / ■ Play mix</button></div>
       <div id="stu-tracks"></div>
       <div class="row stu-add"><button id="stu-add-play" type="button" title="A new track of what you play: the computer's guitar or piano (Chord sound, strum style, piano pattern) or the keys of a USB keyboard. Starts recording after a one-bar count-in.">＋ 🎸🎹 What I play</button><button id="stu-add-voice" type="button" title="A new track from the microphone: your voice (in tune, if the 🎙 singing corrector is on) or an instrument. Use headphones so the microphone hears only you.">＋ 🎤 Voice / mic</button><button id="stu-beat" type="button" title="Tap a beat on the desk, a book, a glass… and the band plays it">🥁 Tap a beat</button></div>
       <div id="stu-msg"></div>
@@ -337,7 +337,7 @@
     <button id="settings-btn" title="Practice settings">⚙ Settings</button>
     <div id="settings-panel" class="hidden">
       <h2>Practice settings</h2>
-      <div class="seg" id="set-tabs"><button type="button" data-tab="guitar" class="on">🎸 Guitar</button><button type="button" data-tab="keys">🎹 Keyboard</button></div>
+      <div class="seg" id="set-tabs"><button type="button" data-tab="guitar" class="on" title="Guitar settings, and the guitar chord sound">🎸 Guitar</button><button type="button" data-tab="keys" title="Keyboard settings, and the piano chord sound">🎹 Keyboard</button></div>
       <div class="set-sec" id="set-guitar">
         <label class="ctl" title="Which chords go on the guitar's 7 frets: just this song's chords (frets 1–4 or so), or all 7 chords of the song's key like AeroBand's own layout">Fret layout
         <select id="fret-layout"><option value="song">Song chords</option><option value="key">Full key (7)</option></select>
