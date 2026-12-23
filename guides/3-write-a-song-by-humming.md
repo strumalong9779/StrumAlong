@@ -32,7 +32,7 @@ Your song is now in the song menu, and it stays in this browser.
 ## Play it and sing it
 
 - **Play it:** press **Space** to start, then Space on each block, like in guide 1. **Esc** stops.
-- **Add words:** **📋 Add a chord sheet**, then type your words under the chords.
+- **Add words:** type them in a plain text file, one line per line of the song, and drop the file on the window. They're laid onto your song's chords as a new song, “(with your words)”.
 - **Sing it in tune:** **🎙 Singing corrector**, with headphones on.
 - **Record it:** go to [guide 4](4-make-a-record.md).
 
