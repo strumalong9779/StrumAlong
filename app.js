@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.27.3';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.27.4';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -650,7 +650,8 @@ function onStrum(s) {
   // A strum in Follow mode starts the song if it isn't running.
   if (!S.playing && S.mode === 'follow') start();
   if (!S.playing) { S.last = { ...s, res: 'idle' }; renderSide(); return; }
-  if (S.mode === 'fixed' && s.t < S.countInUntil) { S.last = { ...s, res: 'countin' }; renderSide(); return; }
+  if (S.mode === 'fixed' && s.t < S.countInUntil - 250) {   // a first strum a touch early still counts
+    S.last = { ...s, res: 'countin' }; renderSide(); return; }
   S.stats.tries++;
 
   if (S.mode === 'follow') {
@@ -1401,7 +1402,8 @@ function ytVolume(v) {
   if (v != null) { S.ytVol = Math.max(0, Math.min(100, Math.round(v))); store.set('ytVol', S.ytVol); }
   const p = YTV.player;
   if (YTV.ready && p && p.setVolume) {
-    p.setVolume(S.ytVol); YTV.volWait = Date.now() + 2000;
+    if (!YTV.pre?.hush) p.setVolume(S.ytVol);
+    YTV.volWait = Date.now() + 2000;
     if (v > 0 && p.isMuted?.()) { p.unMute(); YTV.muteWait = Date.now() + 2000; }
   }
   renderYtVolume();
@@ -1412,7 +1414,7 @@ function renderYtVolume() {
 }
 setInterval(() => {
   const p = YTV.player;
-  if (!ytSong() || !YTV.ready || !p || !p.getVolume) return;
+  if (!ytSong() || !YTV.ready || !p || !p.getVolume || YTV.pre?.hush) return;
   const v = p.getVolume(), m = !!p.isMuted?.();
   if (typeof v !== 'number') return;
   if (YTV.volWait) { if (Math.abs(v - S.ytVol) < 1 || Date.now() > YTV.volWait) YTV.volWait = 0; }   // our own change hasn't come back yet
@@ -1432,9 +1434,45 @@ function ytRate() {
 function ytStart() {
   if (!ytSong() || !YTV.ready) return false;
   const start = ytTimeOfBeat(0), bar = (S.song.beatsPerBar || 4) * 60 / (S.song.normalTempo || 100);
+  const vt = Math.max(0, start - bar);   // up to a bar of the recording plays under the count-in
   ytRate();
-  YTV.player.seekTo(Math.max(0, start - bar), true);   // a bar of the recording plays as the count-in
+  // Many records start right on the first chord, so the video alone can't give a lead-in. YTV.pre runs a full one-bar
+  // count-in: load the video silently and hold it at its start, count 1-2-3-4, then let the video join on its own beat.
+  YTV.pre = typeof EXT !== 'undefined' && EXT.on ? null : { phase: 'load', vt, since: performance.now(), hush: true };
+  if (YTV.pre) { YTV.player.setVolume?.(0); ytPre(); }
+  YTV.player.seekTo(vt, true);
   YTV.player.playVideo();
+  return true;
+}
+// The count-in, one frame at a time. Returns true while it is in charge of the song clock.
+function ytPre() {
+  const q = YTV.pre; if (!q) return false;
+  const p = YTV.player, now = performance.now(), playing = p.getPlayerState?.() === YT.PlayerState.PLAYING, bpb = S.song.beatsPerBar || 4;
+  const unhush = () => { if (q.hush) { q.hush = false; ytVolume(); } };
+  if (q.phase === 'load') {
+    S.tempo = ytLocalTempo(q.vt) * (p.getPlaybackRate() || 1);
+    // hold the lane one bar before the first chord, and far enough ahead that no click sounds yet
+    const lead = Math.max(bpb * beatMs() + 250, -ytBeatAt(q.vt) * beatMs() + (YTV.lag ?? 150) + 100);
+    S.t0 = S.countInUntil = now + lead; S.nextBeat = -bpb;
+    if (now - q.since > 700) showMsg('Get ready…', 400);
+    if (now - q.since > 1500) unhush();   // slow to load, or an advert is on: let it be heard
+    if (playing && p.getCurrentTime() > q.vt + 0.03 && p.getCurrentTime() < q.vt + 5) {
+      p.pauseVideo(); p.seekTo(q.vt, true); q.phase = 'count'; hideMsg(); renderControls();
+    }
+    return true;
+  }
+  const due = S.t0 + ytBeatAt(q.vt) * beatMs();   // when the video's first moment belongs on the lane
+  if (q.phase === 'count') {
+    if (now > due - 400) unhush();
+    if (now >= due - (YTV.lag ?? 150)) { q.phase = 'go'; q.sent = now; unhush(); p.playVideo(); }
+    return true;
+  }
+  const vt = p.getCurrentTime();
+  if (playing && vt > q.vt + 0.03) {   // it's rolling: remember how long it took, so next time it joins on the dot
+    const lag = now - q.sent - (vt - q.vt) * 1000 / (p.getPlaybackRate() || 1);
+    YTV.lag = Math.max(0, Math.min(800, lag)); YTV.pre = null; return false;
+  }
+  if (now - q.sent > 1500) { YTV.pre = null; return false; }   // didn't start: the lane waits for it, as after any pause
   return true;
 }
 // Records played without a click drift in tempo. Such a song can list the video time of every beat
@@ -1460,10 +1498,11 @@ function ytLocalTempo(vt) {
   const i = Math.floor(ytBeatAt(vt)), a = Math.max(0, i - 4), b = Math.min(m.length - 1, Math.max(a + 1, i + 4));
   return 60 * (b - a) / (m[b] - m[a]);   // averaged over about two bars, so the readout stays steady
 }
-function ytStop() { if (YTV.player && YTV.ready) YTV.player.pauseVideo(); }
+function ytStop() { if (YTV.pre) { const h = YTV.pre.hush; YTV.pre = null; if (h) ytVolume(); } if (YTV.player && YTV.ready) YTV.player.pauseVideo(); }
 // Keep the song clock on the video's clock (corrects drift, buffering and seeking).
 function ytSync() {
   if (!ytSong() || !YTV.ready || !timed()) return;
+  if (ytPre()) { YTV.lastSync = performance.now(); return; }
   const st = YTV.player.getPlayerState?.(), now = performance.now();
   const dt = Math.min(250, now - (YTV.lastSync || now)); YTV.lastSync = now;   // real time since the last frame (60 or 120 Hz screens alike)
   if (st !== YT.PlayerState.PLAYING) { S.t0 += dt; S.countInUntil = Math.max(S.countInUntil || 0, now); return; }   // hold while paused/buffering
@@ -2072,7 +2111,7 @@ document.addEventListener('click', e => { if (!$('settings-grp').contains(e.targ
 
 // ---------- UI wiring ----------
 $('start').onclick = () => S.playing ? stop() : start();
-$('restart').onclick = () => { resetRun(); };
+$('restart').onclick = () => { if (ytSong()) ytStop(); resetRun(); };
 $('listen').onclick = () => listen();
 $('lights-btn').onclick = () => connectLights();
 $('mic-btn').onclick = () => MIC.on ? micStop() : micStart();

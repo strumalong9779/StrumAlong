@@ -3,6 +3,11 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.27.4 — December 2026
+- **A real count-in for Rock Out.** Every Rock Out song now starts with a full bar of 1-2-3-4, with clicks and big numbers, and then the record joins on its own beat. Before, the lead-in was whatever the video had before its first chord, and some records (Let It Be) have none, so the song just started. The clicks don't depend on the Video slider, so you get them with the record turned down too.
+- **Restart** now stops the video as well.
+- A first strum that's a touch early counts, instead of being ignored as part of the count-in (Fixed tempo, all songs).
+
 ## 1.27.3 — December 2026
 - **⌨️ Space strums on every song.** The folk songs, songs you add and songs you hum now work like the Rock Out songs: Space starts the song, then Space strums the chord that's due (Shift+Space = up) and **Esc stops**. No setting to turn on. (Before, Space only strummed on a folk song with One-finger wonder ticked; otherwise it stopped the song.) Works with Sound = Computer or Silent.
 - **☝️ One-finger wonder** is now only about real instruments: with it off, a guitar still sounds the fret you hold, so learners hear their mistakes.
