@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.30.1';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.31.0';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -2245,6 +2245,7 @@ async function loadSongFiles(files) {
       let s, id;
       if (/\.json$/i.test(f.name)) {
         s = JSON.parse(text);
+        if (s?.file === 'strumalong-karaoke') { karImport(text); continue; }   // 💾 Save to a file
         if (!validSong(s)) { showMsg('Not a song file', 1500); continue; }
         id = 'import:' + s.title; saveImport(id, s);   // keep it for next time (e.g. a Rock Out song someone shared)
       } else {

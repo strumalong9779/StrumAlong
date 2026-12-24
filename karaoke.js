@@ -145,6 +145,43 @@ function karTapDraw() {
   $('kar-tapbtn').onpointerdown = e => { e.preventDefault(); karTapNow(); };
 }
 
+// ---- save every song's words to a file, and load them in another browser or at another address ----
+const KAR_FILE = 'strumalong-karaoke';
+function karExport() {
+  const a = karStore(), ids = Object.keys(a).filter(id => a[id]?.lines?.length); if (!ids.length) return null;
+  const songs = {}; ids.forEach(id => { songs[id] = { title: (S.songs.find(x => x.id === id)?.song.title || '').replace(' (with my sheet)', ''), ...a[id] }; });
+  return { file: KAR_FILE, version: 1, songs };
+}
+function karSaveFile() {
+  const x = karExport(); if (!x) { karNote('No timed words to save yet.', 1); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(x)], { type: 'application/json' })); a.download = 'StrumAlong-my-words.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const n = Object.keys(x.songs).length; karNote(`Saved ${n} song${n === 1 ? '' : 's'} to your Downloads folder: ${a.download}`);
+}
+const karNote = (t, bad) => { const m = $('kar-msg'); m.textContent = t; m.classList.toggle('ok', !bad); };
+function karClean(d) {   // only what the app itself writes, whatever is in the file
+  const num = v => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e5, str = v => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, 300) : '');
+  const lines = L => (Array.isArray(L) ? L.slice(0, 2000).map(l => { const s = str(l?.s); if (!s) return null; const o = { s, t: num(l.t) ? l.t : null }; if (o.t != null && Array.isArray(l.w) && l.w.length === wordsOf(s).length && l.w.every(num)) o.w = l.w.slice(); return o; }).filter(Boolean) : []);
+  const o = { lines: lines(d?.lines), nudge: num(d?.nudge) ? Math.max(-5, Math.min(5, d.nudge)) : 0 }; if (!o.lines.some(l => l.t != null)) return null;
+  if (d.ear) o.ear = 1; if (d.mine) o.mine = 1; const was = lines(d.was); if (was.length) o.was = was;
+  if (Array.isArray(d.h)) o.h = d.h.slice(0, 20000).filter(x => Array.isArray(x) && str(x[0]) && num(x[1]) && num(x[2]) && (x[3] === 0 || x[3] === 1)).map(x => [str(x[0]), x[1], x[2], x[3]]);
+  return o;
+}
+function karImport(text) {   // adds songs that have no words here; the ones that do are only replaced when asked
+  let x; try { x = JSON.parse(text); } catch { x = null; }
+  if (x?.file !== KAR_FILE || typeof x.songs !== 'object' || !x.songs) { karNote('That isn’t a file made with 💾 Save to a file.', 1); return; }
+  const a = karStore(), add = [], same = [], clash = {};
+  for (const [id, d] of Object.entries(x.songs).slice(0, 2000)) {
+    if (id === '__proto__' || id.length > 300) continue; const c = karClean(d); if (!c) continue; const name = String(d.title || '').slice(0, 80) || id.replace(/\.json$|^import:/g, '');
+    if (!a[id]) { a[id] = c; add.push(name); } else if (JSON.stringify(a[id].lines) === JSON.stringify(c.lines)) same.push(name); else clash[id] = { c, name };
+  }
+  const put = () => { store.set('karaoke', a); const ok = JSON.stringify(karStore()) === JSON.stringify(a); karLoad(); lastKey = ''; renderAll(); openKar(); if (!ok) karNote('This browser has no room left for them. Remove some songs’ words first.', 1); return ok; };
+  if (!put()) return;
+  const names = Object.values(clash).map(v => v.name), bits = [];
+  if (add.length) bits.push(`Loaded: ${add.join(', ')}.`); if (same.length) bits.push(`Already here: ${same.join(', ')}.`); if (names.length) bits.push(`You already have other words for ${names.join(', ')}. `);
+  karNote(bits.join(' ') || 'There are no timed words in that file.', !bits.length);
+  if (names.length) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Use the ones from the file'; b.onclick = () => { for (const id in clash) a[id] = clash[id].c; if (put()) karNote(`Loaded: ${names.join(', ')}.`); }; $('kar-msg').append(b); }
+}
+
 // ---- the window ----
 function openKar(text) {
   if (KAR.tap?.hear) hearEnd();
@@ -154,7 +191,7 @@ function openKar(text) {
   const words = text != null ? text : KAR.d ? KAR.d.lines.map(l => l.s).join('\n') : sheet ? karLines(sheet).join('\n')
     : isUserSong(x.id) ? S.song.lines.map(l => l.map(c => c[1].replace(/⟨[^⟩]*⟩/g, '')).join(' ').replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n') : '';
   $('kar-text').value = words; $('kar-h').textContent = '🎤 Karaoke words for ' + x.song.title.replace(' (with my sheet)', '');
-  $('kar-remove').style.visibility = KAR.d ? 'visible' : 'hidden'; $('kar-msg').textContent = ''; karFrom();
+  $('kar-remove').style.visibility = KAR.d ? 'visible' : 'hidden'; karNote('', 1); $('kar-export').classList.toggle('hidden', !Object.keys(karStore()).length); karFrom();
   $('kar-find').classList.toggle('hidden', !x.song.youtube); $('kar-ear').classList.toggle('hidden', !x.song.youtube); $('kar-keep').classList.toggle('hidden', !KAR.d); $('kar-was').classList.toggle('hidden', !KAR.d?.was); $('kar-find').textContent = KAR.d?.ear ? '🔎 Check the words' : '🔎 Find the words'; $('kar-self').open = !x.song.youtube;
   $('kar-dl').textContent = HEAR.loaded || store.get('hearModel', 0) ? '' : 'The first time, it gets a speech model for this browser (about 210 MB, once).';
   if (!$('kar-dlg').open) $('kar-dlg').showModal();
@@ -203,7 +240,7 @@ function karNudge(v) { if (!KAR.d) return; KAR.d.nudge = Math.round(((KAR.d.nudg
 .kl.now .kc{font-size:19px;min-height:24px} .kl.now .kt{font-size:33px;font-weight:700;background:linear-gradient(90deg,#ffcf33 50%,#eef1f6 50%);background-size:200% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent} .kl.now .kt.dim{background:none;color:#6b7280}
 .kl.past{opacity:.28} .kl.n1{opacity:.6} .kl.n2{opacity:.34} .kt.dim{color:#6b7280} #kar-dots{height:22px;color:#ffcf33;font-size:18px;letter-spacing:6px}
 .ktip{font-size:13px;color:#9aa3b2;margin-bottom:12px} .ktip kbd,#kar-dlg kbd{background:#0e1116;border:1px solid #3a404b;border-radius:5px;padding:1px 6px;font:12px ui-monospace,Menlo,monospace} .kp{font-size:18px;opacity:.4;margin:6px 0} .kb{font-size:32px;font-weight:700;margin:8px 0;line-height:1.25} .kb .tn{color:#ffcf33} .kb .td{opacity:.35} #kar-tapbtn{margin-top:12px;font-size:17px;padding:12px 26px}
-dialog#kar-dlg{background:var(--panel);color:var(--fg);border:1px solid #3a404b;border-radius:14px;padding:18px 20px;width:min(640px,94vw)} dialog#kar-dlg::backdrop{background:#0009} #kar-text{width:100%;height:250px;box-sizing:border-box;background:#0e1116;color:var(--fg);border:1px solid #3a404b;border-radius:8px;padding:8px;font:14px/1.5 system-ui} #kar-dlg .r{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;font-size:14px} #kar-from{max-width:300px} #kar-msg{color:var(--bad);min-height:1.3em;font-size:14px;margin-top:6px} #kar-find.hidden,#kar-ear.hidden,#kar-keep.hidden{display:none} #kar-ear{margin-bottom:10px} #kar-ear .kbd{margin-top:8px} #kar-hear{font-size:16px;padding:10px 18px} #kar-self{margin-top:10px;font-size:14px} #kar-self summary{cursor:pointer;color:#9aa3b2}`;
+dialog#kar-dlg{background:var(--panel);color:var(--fg);border:1px solid #3a404b;border-radius:14px;padding:18px 20px;width:min(640px,94vw)} dialog#kar-dlg::backdrop{background:#0009} #kar-text{width:100%;height:250px;box-sizing:border-box;background:#0e1116;color:var(--fg);border:1px solid #3a404b;border-radius:8px;padding:8px;font:14px/1.5 system-ui} #kar-dlg .r{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;font-size:14px} #kar-from{max-width:300px} #kar-msg{color:var(--bad);min-height:1.3em;font-size:14px;margin-top:6px} #kar-msg.ok{color:#7ddc9a} #kar-msg button{margin-left:6px} #kar-files{border-top:1px solid #3a404b;padding-top:10px;color:#9aa3b2} #kar-export.hidden,#kar-find.hidden,#kar-ear.hidden,#kar-keep.hidden{display:none} #kar-ear{margin-bottom:10px} #kar-ear .kbd{margin-top:8px} #kar-hear{font-size:16px;padding:10px 18px} #kar-self{margin-top:10px;font-size:14px} #kar-self summary{cursor:pointer;color:#9aa3b2}`;
   document.head.appendChild(st);
   const bar = document.createElement('div'); bar.id = 'kar-bar';
   bar.innerHTML = '<span id="kar-nudge" title="All the words a little earlier or later. Works while the song plays"><button type="button" id="kar-early">◀ earlier</button><button type="button" id="kar-late">later ▶</button><span id="kar-nv"></span></span><button type="button" id="kar-check" title="Copy a lyrics page and it puts wrong and made-up words right. The timing stays">🔎 Check the words</button><button type="button" id="kar-btn"></button>';
@@ -217,6 +254,7 @@ dialog#kar-dlg{background:var(--panel);color:var(--fg);border:1px solid #3a404b;
 <details id="kar-self"><summary>Or tap the timing yourself</summary><div class="r"><span>Press <kbd>Space</kbd> as <label><input type="radio" name="kar-u" value="line" checked> each line</label> <label><input type="radio" name="kar-u" value="word"> each word</label> is sung</span></div>
 <div class="r"><label>Start at <select id="kar-from"></select></label> <button type="button" id="kar-go">▶ Start and tap</button></div></details>
 <div id="kar-msg"></div>
+<div class="r" id="kar-files"><span>Use them in another browser:</span><span><button type="button" id="kar-export" title="One file with the timed words of all your songs">💾 Save to a file</button> <button type="button" id="kar-import" title="Load a file made with Save to a file">📂 Load from a file</button><input type="file" id="kar-file" accept=".json,application/json" hidden></span></div>
 <div class="r"><span><button type="button" id="kar-remove">Remove</button> <button type="button" id="kar-was">↶ Back to what it heard</button></span><span><button type="button" id="kar-cancel">Cancel</button></span></div>
 <div class="kbd" style="margin-top:8px">For your own use. The words stay in this browser and are never uploaded. ${typeof guideLink === 'function' ? guideLink('kar', '📖 Guide: karaoke words') : ''}</div>`;
   document.body.appendChild(d);
@@ -225,15 +263,17 @@ dialog#kar-dlg{background:var(--panel);color:var(--fg);border:1px solid #3a404b;
   $('kar-text').addEventListener('paste', e => { const L = karTimed(e.clipboardData?.getData('text') || ''); if (L) { e.preventDefault(); d.close(); karLoadTimed(L); } });
   $('kar-find').onclick = () => { d.close(); KAR.d?.ear ? openFind(true, false, true) : openFind(true); };
   $('kar-check').onclick = () => openFind(true, false, true);
+  $('kar-export').onclick = karSaveFile; $('kar-import').onclick = () => $('kar-file').click();
+  $('kar-file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 2e7) { karNote('That file is too big to be a words file.', 1); return; } karImport(await f.text()); };
   $('kar-was').onclick = () => { const { was, mine, ...k } = KAR.d; KAR.d = { ...k, lines: was }; karSave(); d.close(); karLoad(); lastKey = ''; renderAll(); };
   $('kar-remove').onclick = () => { KAR.d = null; karSave(); d.close(); karLoad(); lastKey = ''; renderAll(); };
   $('kar-go').onclick = () => {
-    karTake(); if (!KAR.d.lines.length) { $('kar-msg').textContent = 'Put the words in first.'; KAR.d = null; return; }
+    karTake(); if (!KAR.d.lines.length) { karNote('Put the words in first.', 1); KAR.d = null; return; }
     const from = +$('kar-from').value || 0, words = document.querySelector('input[name=kar-u]:checked').value === 'word';
     karSave(); d.close(); karStart(from, words);
   };
   $('kar-keep').onclick = () => {   // a word put right: every time stays
-    if (!KAR.d) { $('kar-msg').textContent = 'These words have no timing yet. Press 👂 Listen for the words.'; return; }
+    if (!KAR.d) { karNote('These words have no timing yet. Press 👂 Listen for the words.', 1); return; }
     karFix(); karSave(); d.close(); karLoad(); lastKey = ''; renderAll(); showMsg('Saved', 1000);
   };
   $('kar-hear').onclick = () => { const L = $('kar-text').value.split('\n').map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean); d.close(); hearStart(KAR.d?.ear && L.join('\n') === KAR.d.lines.map(l => l.s).join('\n') && !KAR.d.mine ? [] : L); };

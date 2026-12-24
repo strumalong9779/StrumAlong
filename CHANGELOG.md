@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.31.0 — December 2026
+- **💾 Take your karaoke words with you.** In the 🎤 Karaoke words window, **💾 Save to a file** puts the timed words of all your songs in one file. **📂 Load from a file** brings them into another browser or computer, so a song never has to be listened to twice. Words you already have there are only replaced if you say so.
+
 ## 1.30.1 — December 2026
 - **Fixed: the video froze and the song stopped.** YouTube's player sometimes gets stuck, with a black picture. StrumAlong now notices within a few seconds, loads the video again where it was, and carries on.
 - If the video is black from the start, a **↻ Load it again** button appears under it.

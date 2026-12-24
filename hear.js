@@ -244,7 +244,7 @@ async function hearStart(lines) {
       }; f();
     });
     if (HEAR.on) { hearSay('think'); while (HEAR.busy) await HEAR.busy; await hearRun(A, true); if (!HEAR.on) return; if (HEAR.err && !HEAR.words.length) throw HEAR.err; hearFinish(A); }
-  } catch (e) { console.warn(e); hearEnd(); showMsg('Couldn’t listen', 1800); openKar(lines.join('\n')); $('kar-msg').textContent = hearWhy(e); }
+  } catch (e) { console.warn(e); hearEnd(); showMsg('Couldn’t listen', 1800); openKar(lines.join('\n')); karNote(hearWhy(e), 1); }
   finally { A && A.stop(); HEAR.A = null; HEAR.on = false; }
 }
 function hearWhy(e) {
@@ -254,7 +254,7 @@ function hearWhy(e) {
 function hearEnd() { HEAR.on = false; if (KAR.tap?.hear) KAR.tap = null; KAR.key = ''; if (S.playing) stop(); }
 function hearFinish(A) {
   const all = hearToBeats(A), H = [0, 1].map(p => all.filter(x => x.p === p)), beatSec = 60 / (S.song.normalTempo || 100); hearEnd();
-  if (all.length < 10) { openKar(HEAR.lines.join('\n')); $('kar-msg').textContent = 'It didn’t hear any words. Play the record out loud through the speakers (no headphones), and turn it up a little.'; return; }
+  if (all.length < 10) { openKar(HEAR.lines.join('\n')); karNote('It didn’t hear any words. Play the record out loud through the speakers (no headphones), and turn it up a little.', 1); return; }
   let msg, L;
   if (HEAR.lines.length) { const r = hearTimes(HEAR.lines, H[0], H[1]); L = r.lines; HEAR.score = r.heard; msg = r.heard < 0.25 ? 'Few words matched: are these the words of this recording?' : `Heard ${Math.round(100 * r.heard)}% of the words`; }
   else { L = hearLines(hearJoin(H[0], H[1]), beatSec); msg = `${L.length} lines heard. Wrong or made-up words? Click 🔎 Check the words`; }
