@@ -11,6 +11,7 @@ const GUIDES = [
   { id: 'keys', file: '5-keyboard-players.md', i: '🎹', t: 'Keyboard players', d: 'A USB keyboard: lit keys, 1-key chords, piano patterns' },
   { id: 'aero', file: '6-aeroband-guitar.md', i: '🎸', t: 'AeroBand guitar owners', d: 'Connect the guitar, play with lit frets, chord reset' },
   { id: 'beat', file: '7-tap-a-beat.md', i: '🥁', t: 'Tap a beat', d: 'A desk, a book, a glass: your homemade drum kit plays with the band' },
+  { id: 'kar', file: '8-karaoke-words.md', i: '🎤', t: 'Karaoke words', d: 'Let the song play once, and its words light up as they’re sung' },
 ];
 const guideUrl = id => GUIDE_BASE + (GUIDES.find(g => g.id === id) || {}).file;
 const guideLink = (id, text = '📖 Guide') =>

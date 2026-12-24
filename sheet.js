@@ -186,7 +186,7 @@ function renderSheetBtn(song) {
   if (mb) { mb.classList.toggle('hidden', !song.sheetOf); mb.textContent = wordsOnly(song.sheetOf) ? '🎸 Use the sheet’s chords too' : '🎸 Words only: keep StrumAlong’s chords'; }
   const st = document.getElementById('sheet-status'); if (st) st.textContent = S.sheetReport || '';
 }
-const curEntry = () => S.songs.find(x => x.id === store.get('song', null));
+const curEntry = () => S.songs.find(x => x.id === store.get('song', null)) || S.songs.find(x => x.id === $('song-pick').value);   // first visit: nothing picked yet
 const baseIdOf = x => x.song.sheetOf || x.id;
 function pickSong(id) {
   const x = S.songs.find(s => s.id === id); if (!x) return;

@@ -3,6 +3,19 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.30.0 — December 2026
+- **🎤 Karaoke words, by themselves.** Click **🎤 Karaoke words**, then **👂 Listen for the words**, and let the record play once, out loud. StrumAlong hears the singing through the microphone and works out which word is sung when. From then on the words light up in time, with the chords above the words they really fall on and a countdown after long breaks.
+- **Already have the words?** Load them with 🔎 Find the words, or paste them. StrumAlong keeps yours exactly and uses the listening only for the timing. That gives the best result.
+- **🔎 Check the words.** Heard some wrong or made-up words? Copy a page with the song's lyrics, with or without chords, and come back. StrumAlong matches it with what it heard, puts wrong words right, drops the made-up ones and fills in repeated lines the page leaves out. The timing stays, and the song doesn't have to play again. **↶ Back to what it heard** undoes it.
+- Or put a single word right yourself with **🎤 Fix the words**: the timing stays there too.
+- The listening runs on your own computer, with the open-source Whisper speech model (about 210 MB, downloaded once, only if you use it). The sound is never saved or sent. It needs a browser with WebGPU, such as Chrome on a recent computer.
+- **Or tap it yourself:** press Space as each line, or each word, starts. Lyrics that already carry times ([00:12.30] at the start of each line) load ready-timed.
+- **◀ earlier / later ▶** move all the words a little while the song plays.
+- Works for Rock Out songs, from YouTube or your own music app. Songs you added can be tapped.
+- **🎄 Two Christmas songs:** Silent Night (three verses, a gentle waltz) and Jingle Bells, with words, chords and melody. Both are in the public domain.
+- **📖 Guide 8, Karaoke words**, step by step, in the Guides button and in the new windows.
+- **Fixed:** on a first visit, before picking a song from the menu, 🔎 Find the words did nothing.
+
 ## 1.29.0 — December 2026
 - **✨ Auto-strum: hear it played perfectly.** Press **✨ Auto-strum** (or **A**) and StrumAlong strums for you, right on the beat, in the chord sound and strum style you picked, along with the record and the words. Works on every song. Turn **Video** down to hear just your chords.
 - **Take over any time:** press **Space** and you're playing. Press **A** to hand it back.

@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.29.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.30.0';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -1454,7 +1454,7 @@ function ytPre() {
     // hold the lane one bar before the first chord, and far enough ahead that no click sounds yet
     const lead = Math.max(bpb * beatMs() + 250, -ytBeatAt(q.vt) * beatMs() + (YTV.lag ?? 150) + 100);
     S.t0 = S.countInUntil = now + lead; S.nextBeat = -bpb;
-    if (now - q.since > 700) showMsg('Get ready…', 400);
+    if (now - q.since > 700) showMsg(now - q.since > 5000 && !playing ? 'Press ▶ in the video' : 'Get ready…', 400);
     if (now - q.since > 1500) unhush();   // slow to load, or an advert is on: let it be heard
     if (playing && p.getCurrentTime() > q.vt + 0.03 && p.getCurrentTime() < q.vt + 5) {
       p.pauseVideo(); p.seekTo(q.vt, true); q.phase = 'count'; hideMsg(); renderControls();

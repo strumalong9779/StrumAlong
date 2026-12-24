@@ -45,21 +45,24 @@ function cleanSheet(text) {
 }
 const isSheet = c => c.chords >= 3 && c.sung >= 2;
 
-function findUrl(title, artist) {
-  return 'https://www.google.com/search?q=' + encodeURIComponent([title, artist, 'chords'].filter(Boolean).join(' '));
+function findUrl(title, artist, what = 'chords') {
+  return 'https://www.google.com/search?q=' + encodeURIComponent([title, artist, what].filter(Boolean).join(' '));
 }
 const findSay = (t, kind) => { const m = $('find-msg'); m.textContent = t; m.className = kind || ''; };
 
-function openFind(rock, go) {
-  if (S.playing) stop();
+function openFind(rock, go, lyr) {   // lyr: 👂 has heard the song already, and only the words need checking
+  if (S.playing) stop(); FIND.lyr = !!lyr;
   const x = rock ? curEntry() : null;
   FIND.rock = x?.song?.youtube ? baseIdOf(x) : null; FIND.armed = false;
   const base = FIND.rock && S.songs.find(s => s.id === FIND.rock)?.song;
   $('find-title').value = base ? base.title : ''; $('find-artist').value = base ? (base.artist || '') : '';
-  $('find-mode').classList.toggle('hidden', !base); $('find-edit').classList.toggle('hidden', !base);
+  $('find-mode').classList.toggle('hidden', !base || FIND.lyr); $('find-edit').classList.toggle('hidden', !base);
   const words = store.get('sheetWordsOnly', true);
   document.querySelectorAll('input[name=find-mode]').forEach(r => { r.checked = (r.value === 'words') === words; });
-  $('find-h').textContent = base ? 'Find the words for ' + base.title : 'Find a song’s chords and words';
+  $('find-l1').innerHTML = FIND.lyr ? 'In the new tab, open a page with the <b>song’s words</b>. With or without chords, both work.' : 'In the new tab, open a result with <b>chords above the words</b>.';
+  $('find-l2').textContent = FIND.lyr ? 'StrumAlong finds the words in it, puts wrong ones right and drops made-up ones. The timing stays, and the song doesn’t have to play again.' : 'StrumAlong finds the sheet in it.';
+  $('find-edit').classList.toggle('hidden', !base || FIND.lyr);
+  $('find-h').textContent = FIND.lyr ? 'Check the words of ' + base.title : base ? 'Find the words for ' + base.title : 'Find a song’s chords and words';
   findSay('');
   if (!$('find-dlg').open) $('find-dlg').showModal();
   (base ? $('find-go') : $('find-title')).focus();
@@ -69,8 +72,8 @@ function findGo() {
   const t = $('find-title').value.trim();
   if (!t) { findSay('Type the song’s name first.', 'bad'); $('find-title').focus(); return; }
   FIND.armed = true;
-  window.open(findUrl(t, $('find-artist').value.trim()), '_blank', 'noopener');
-  findSay('Waiting for your sheet… copy it in the other tab, then come back here.');
+  window.open(findUrl(t, $('find-artist').value.trim(), FIND.lyr ? 'lyrics' : 'chords'), '_blank', 'noopener');
+  findSay(`Waiting for the ${FIND.lyr ? 'words' : 'sheet'}… copy the page in the other tab, then come back here.`);
 }
 
 // back from the other tab: is there a chord sheet on the clipboard?
@@ -88,11 +91,16 @@ async function findPaste() {
 const titleCase = t => (t === t.toLowerCase() ? t.replace(/(^|\s)\S/g, c => c.toUpperCase()) : t);
 
 function findUse(raw, quiet) {
-  const c = cleanSheet(raw || '');
-  if (quiet && raw && raw === FIND.used) { findSay('Waiting for your sheet… the clipboard still has the last one.'); return false; }
+  if (FIND.rock && typeof karTimed === 'function') { const L = karTimed(raw || ''); if (L) { $('find-dlg').close(); karLoadTimed(L); FIND.used = raw; FIND.armed = false; store.set('findDone', true); return true; } }
+  if (quiet && raw && raw === FIND.used) { findSay('Waiting for your page… the clipboard still has the last one.'); return false; }
+  const c = cleanSheet(raw || ''), ear = FIND.rock && typeof hearUse === 'function' && KAR.d?.ear && KAR.id === FIND.rock;
+  if (ear && (FIND.lyr || !isSheet(c))) {
+    if (hearUse(raw || '')) { $('find-dlg').close(); FIND.used = raw; FIND.armed = false; return true; }
+    if (FIND.lyr) { const few = String(raw || '').split('\n').filter(l => l.trim()).length < 8; findSay(few ? `No lyrics copied yet. In the other tab press ${MOD}A, then ${MOD}C, and come back.` : 'Those words don’t match what was sung. Is it the right song, and did you copy the whole page?', few && quiet ? '' : 'bad'); if (!few) FIND.used = raw; return false; }
+  }
   if (!isSheet(c)) {
     const lines = String(raw || '').split('\n').filter(l => l.trim()).length;
-    if (lines >= 8) findSay('That has no chords in it. StrumAlong uses the chords to work out when each line is sung, so pick a page with chords above the words.', 'bad');
+    if (lines >= 8) findSay('That has no chords in it. StrumAlong uses the chords to work out when each line is sung, so pick a page with chords above the words. (Or paste just the words into 🎤 Karaoke words and press 👂 there.)', 'bad');
     else findSay(quiet ? `No sheet copied yet. In the other tab press ${MOD}A, then ${MOD}C, and come back.` : 'That doesn’t look like a chord sheet: it needs chords above the words.', quiet ? '' : 'bad');
     return false;
   }
@@ -105,7 +113,8 @@ function findUse(raw, quiet) {
       if (fit.placed < 0.5 || fit.agree < (named ? 0.4 : 0.7)) throw new Error('That looks like a different song: its chords don’t follow this record');
       setSheet(id, c.text); setWordsOnly(id, only);
       if (!S.songs.some(s => s.id === sheetEntryId(id))) S.songs.push(sheetEntry(id));
-      $('find-dlg').close(); pickSong(sheetEntryId(id)); showMsg('Words added', 1400);
+      $('find-dlg').close(); pickSong(sheetEntryId(id)); showMsg('Words added', 1400); if (ear) hearUse(karLines(c.text));   // heard before: the sheet's words take over its times
+      if (typeof karOn === 'function' && !karOn()) setTimeout(() => { S.sheetReport = 'Words early or late? Press 🎤 Karaoke words, then 👂 Listen for the words. · ' + S.sheetReport; $('sheet-status').textContent = S.sheetReport; }, 0);
       if (!named) { S.sheetReport = 'Is this the right song? The page you copied didn’t name it. · ' + S.sheetReport; $('sheet-status').textContent = S.sheetReport; }
     } else {
       const t = titleCase($('find-title').value.trim()), artist = $('find-artist').value.trim();
@@ -135,10 +144,10 @@ function findUse(raw, quiet) {
 <div class="fr"><label>Song<input type="text" id="find-title" autocomplete="off" spellcheck="false"></label><label>Artist (helps the search)<input type="text" id="find-artist" autocomplete="off" spellcheck="false"></label></div>
 <div id="find-mode"><label><input type="radio" name="find-mode" value="words"> <b>Words only</b>: keep StrumAlong’s chords</label><label><input type="radio" name="find-mode" value="sheet"> <b>Words and chords</b>: use the sheet’s chords too</label></div>
 <button id="find-go" type="button" class="primary">🔎 Search for it ↗</button>
-<ol><li>In the new tab, open a result with <b>chords above the words</b>.</li><li>Copy the whole page: <kbd>${MOD}A</kbd> then <kbd>${MOD}C</kbd>. StrumAlong finds the sheet in it.</li><li><b>Come back to this tab.</b> It loads by itself. (The first time, Chrome asks to see the clipboard: click Allow.)</li></ol>
+<ol><li id="find-l1"></li><li>Copy the whole page: <kbd>${MOD}A</kbd> then <kbd>${MOD}C</kbd>. <span id="find-l2"></span></li><li><b>Come back to this tab.</b> It loads by itself. (The first time, Chrome asks to see the clipboard: click Allow.)</li></ol>
 <div id="find-msg"></div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span><button id="find-paste" type="button">📋 Paste</button> <button id="find-edit" type="button">✏️ Type it in</button></span><button id="find-cancel" type="button">Cancel</button></div>
-<div class="kbd" style="margin-top:10px">For your own use. The sheet stays in this browser and is never uploaded. Use sites that have the right to show it.</div>`;
+<div class="kbd" style="margin-top:10px">For your own use. The sheet stays in this browser and is never uploaded. Use sites that have the right to show it. ${typeof guideLink === 'function' ? guideLink('kar', '📖 Guide: karaoke words') : ''}</div>`;
   document.body.appendChild(d);
   d.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && e.target.type === 'text') { e.preventDefault(); findGo(); } });
   d.addEventListener('paste', e => {   // ⌘V anywhere in the window (short text into a box is just typing)
