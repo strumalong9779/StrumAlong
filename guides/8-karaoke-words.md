@@ -71,6 +71,15 @@ This is also the way to fix one line: choose it at **Start at**, tap it, then pr
 - **Songs you added yourself:** they play at StrumAlong's own tempo, with no singer to listen to. Type the words and tap them.
 - **The built-in folk songs** are already timed.
 
+## Use your words in another browser
+
+Each browser keeps its own words, and so does each address: the website and a copy you run yourself don't share them. To take them along:
+
+1. **Where the words are:** click **🎤 Fix the words**, then **💾 Save to a file**. The words of all your songs go into one file, `StrumAlong-my-words.json`, in your Downloads folder.
+2. **Where you want them:** click **🎤 Karaoke words**, then **📂 Load from a file**, and pick that file.
+
+If a song already has other words there, StrumAlong keeps them and offers **Use the ones from the file**. It's also a good backup: clearing your browser data deletes the words. Keep the file for yourself, since the words of modern songs belong to their writers.
+
 ## If something's off
 
 - **"It's very quiet":** turn the sound up and check that no headphones are connected.
