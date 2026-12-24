@@ -1,0 +1,403 @@
+{
+ "title": "Silent Night",
+ "artist": "Franz Gruber and Joseph Mohr, 1818; English words 1859 (public domain)",
+ "key": "C",
+ "beatsPerBar": 3,
+ "cellBeats": 3,
+ "strumsPerCell": [
+  1,
+  3
+ ],
+ "normalTempo": 90,
+ "easyChord": {
+  "1": "C",
+  "2": "Dm",
+  "3": "Em",
+  "4": "F",
+  "5": "G",
+  "6": "Am",
+  "7": "Bdim"
+ },
+ "notes": "Waltz (3/4). One cell per bar.",
+ "lines": [
+  [
+   [
+    "C",
+    "{a}"
+   ],
+   [
+    "C",
+    "{b}"
+   ],
+   [
+    "C",
+    "{c}"
+   ],
+   [
+    "C",
+    "{d}"
+   ]
+  ],
+  [
+   [
+    "G",
+    "{e}"
+   ],
+   [
+    "G",
+    "{f}"
+   ],
+   [
+    "C",
+    "{g}"
+   ],
+   [
+    "C",
+    "{h}"
+   ]
+  ],
+  [
+   [
+    "F",
+    "{i}"
+   ],
+   [
+    "F",
+    "{j}"
+   ],
+   [
+    "C",
+    "{k}"
+   ],
+   [
+    "C",
+    "{l}"
+   ]
+  ],
+  [
+   [
+    "F",
+    "{m}"
+   ],
+   [
+    "F",
+    "{n}"
+   ],
+   [
+    "C",
+    "{o}"
+   ],
+   [
+    "C",
+    "{p}"
+   ]
+  ],
+  [
+   [
+    "G",
+    "{q}"
+   ],
+   [
+    "G",
+    "{r}"
+   ],
+   [
+    "C",
+    "{s}"
+   ],
+   [
+    "C",
+    "{t}"
+   ]
+  ],
+  [
+   [
+    "C",
+    "{u}"
+   ],
+   [
+    "G",
+    "{v}"
+   ],
+   [
+    "C",
+    "{w}"
+   ],
+   [
+    "C",
+    "{x}"
+   ]
+  ]
+ ],
+ "verses": [
+  {
+   "name": "Verse 1",
+   "a": "Si-lent",
+   "b": "night,",
+   "c": "ho-ly",
+   "d": "night,",
+   "e": "all is",
+   "f": "calm,",
+   "g": "all is",
+   "h": "bright",
+   "i": "round yon",
+   "j": "vir-gin",
+   "k": "moth-er and",
+   "l": "child.",
+   "m": "Ho-ly",
+   "n": "in-fant so",
+   "o": "ten-der and",
+   "p": "mild,",
+   "q": "sleep in",
+   "r": "heav-en-ly",
+   "s": "peace,",
+   "t": "",
+   "u": "sleep in",
+   "v": "heav-en-ly",
+   "w": "peace.",
+   "x": ""
+  },
+  {
+   "name": "Verse 2",
+   "a": "Si-lent",
+   "b": "night,",
+   "c": "ho-ly",
+   "d": "night,",
+   "e": "shep-herds",
+   "f": "quake",
+   "g": "at the",
+   "h": "sight;",
+   "i": "glo-ries",
+   "j": "stream from",
+   "k": "heav-en a-",
+   "l": "far,",
+   "m": "heav'n-ly",
+   "n": "hosts sing",
+   "o": "Al-le-lu-",
+   "p": "ia!",
+   "q": "Christ the",
+   "r": "Sav-ior is",
+   "s": "born,",
+   "t": "",
+   "u": "Christ the",
+   "v": "Sav-ior is",
+   "w": "born.",
+   "x": ""
+  },
+  {
+   "name": "Verse 3",
+   "a": "Si-lent",
+   "b": "night,",
+   "c": "ho-ly",
+   "d": "night,",
+   "e": "Son of",
+   "f": "God,",
+   "g": "love's pure",
+   "h": "light",
+   "i": "ra-diant",
+   "j": "beams from thy",
+   "k": "ho-ly",
+   "l": "face",
+   "m": "with the",
+   "n": "dawn of re-",
+   "o": "deem-ing",
+   "p": "grace,",
+   "q": "Je-sus,",
+   "r": "Lord, at thy",
+   "s": "birth,",
+   "t": "",
+   "u": "Je-sus,",
+   "v": "Lord, at thy",
+   "w": "birth.",
+   "x": ""
+  }
+ ],
+ "melodyStart": 0,
+ "melody": [
+  [
+   "G4",
+   1.5
+  ],
+  [
+   "A4",
+   0.5
+  ],
+  [
+   "G4",
+   1.0
+  ],
+  [
+   "E4",
+   3.0
+  ],
+  [
+   "G4",
+   1.5
+  ],
+  [
+   "A4",
+   0.5
+  ],
+  [
+   "G4",
+   1.0
+  ],
+  [
+   "E4",
+   3.0
+  ],
+  [
+   "D5",
+   2.0
+  ],
+  [
+   "D5",
+   1.0
+  ],
+  [
+   "B4",
+   3.0
+  ],
+  [
+   "C5",
+   2.0
+  ],
+  [
+   "C5",
+   1.0
+  ],
+  [
+   "G4",
+   3.0
+  ],
+  [
+   "A4",
+   2.0
+  ],
+  [
+   "A4",
+   1.0
+  ],
+  [
+   "C5",
+   1.5
+  ],
+  [
+   "B4",
+   0.5
+  ],
+  [
+   "A4",
+   1.0
+  ],
+  [
+   "G4",
+   1.5
+  ],
+  [
+   "A4",
+   0.5
+  ],
+  [
+   "G4",
+   1.0
+  ],
+  [
+   "E4",
+   3.0
+  ],
+  [
+   "A4",
+   2.0
+  ],
+  [
+   "A4",
+   1.0
+  ],
+  [
+   "C5",
+   1.5
+  ],
+  [
+   "B4",
+   0.5
+  ],
+  [
+   "A4",
+   1.0
+  ],
+  [
+   "G4",
+   1.5
+  ],
+  [
+   "A4",
+   0.5
+  ],
+  [
+   "G4",
+   1.0
+  ],
+  [
+   "E4",
+   3.0
+  ],
+  [
+   "D5",
+   2.0
+  ],
+  [
+   "D5",
+   1.0
+  ],
+  [
+   "F5",
+   1.5
+  ],
+  [
+   "D5",
+   0.5
+  ],
+  [
+   "B4",
+   1.0
+  ],
+  [
+   "C5",
+   3.0
+  ],
+  [
+   "E5",
+   3.0
+  ],
+  [
+   "C5",
+   1.0
+  ],
+  [
+   "G4",
+   1.0
+  ],
+  [
+   "E4",
+   1.0
+  ],
+  [
+   "G4",
+   1.5
+  ],
+  [
+   "F4",
+   0.5
+  ],
+  [
+   "D4",
+   1.0
+  ],
+  [
+   "C4",
+   6.0
+  ]
+ ],
+ "band": "folk"
+}
