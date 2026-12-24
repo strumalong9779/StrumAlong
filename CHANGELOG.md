@@ -3,6 +3,15 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.32.0 — December 2026
+- **▶ Start is the one way to start,** in every mode, always in the same place, and it turns into **■ Stop**. The new buttons next to it choose who plays: **🎸 I play**, **✨ Auto-strum** or **🎧 Just listen** (was ▶ Listen). Space does the same as Start. In Free play, Start plays the song in Fixed tempo.
+- **Pasting words shows what came in:** how many words and lines, what was put right, added or removed, and your words with the new ones in green. Then it waits: **▶ Start, and sing**, **Done** or **↶ Undo**.
+- **Fixed: 📋 Paste seemed to do nothing.** Chrome was waiting for its "see the clipboard" question to be answered, and StrumAlong didn't say so. Now it does, and there's a box to paste into with ⌘V (Ctrl + V), which needs no permission.
+- **Fixed: 🔎 Check the words could lose a chorus** where most of its words had been misheard. It now puts in the lines your sheet repeats, in the rhythm they have elsewhere in the song.
+- **Fixed: the app could come up blank right after an update,** when the browser still had the old page stored. It now refreshes itself.
+- If the page you copied shows the words as a picture, StrumAlong says so, since a picture can't be copied as text. If you copy only a part of the song, only that part changes.
+- 🔎 Find the words, on a song that already has karaoke words, now corrects those words too.
+
 ## 1.31.0 — December 2026
 - **💾 Take your karaoke words with you.** In the 🎤 Karaoke words window, **💾 Save to a file** puts the timed words of all your songs in one file. **📂 Load from a file** brings them into another browser or computer, so a song never has to be listened to twice. Words you already have there are only replaced if you say so.
 

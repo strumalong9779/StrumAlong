@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-version="1.32.0">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-store">
@@ -29,6 +29,7 @@
   .seg { display:inline-flex; border:1px solid #3a404b; border-radius:8px; overflow:hidden; }
   .seg button { border:0; border-radius:0; background:#262a32; }
   .seg button.on { background:#3d4452; color:#fff; font-weight:600; }
+  #start { min-width:92px; } #start.stop { background:#b3392f; border-color:#d8584d; } #who-seg button.on { background:#5b3fd6; }
   label.ctl { display:flex; align-items:center; gap:8px; font-size:14px; color:var(--dim); }
   #tempo { width:200px; accent-color:#5ac8f0; }
   #tempo-val { color:var(--fg); min-width:118px; font-variant-numeric:tabular-nums; }
@@ -280,7 +281,7 @@
   <div class="grp"><select id="song-pick" title="Song"></select><select id="verse-pick" title="Which verses"></select></div>
   <span class="sep"></span>
   <!-- Play -->
-  <div class="grp"><button id="start" class="primary">Start</button><button id="listen">▶ Listen</button><button id="restart">Restart</button>
+  <div class="grp"><button id="start" class="primary" title="Starts the song, and stops it (Space)">▶ Start</button><button id="restart">Restart</button><span class="seg" id="who-seg" role="group" aria-label="Who plays"><button id="me-btn" type="button" title="You play. StrumAlong shows you what and when">🎸 I play</button><button id="listen" type="button" title="Just hear the song: the computer plays it, or in Rock Out, the record">🎧 Just listen</button></span>
     <button id="studio-btn" type="button" title="🎚 Studio: record your own tracks (what you play, and your voice) over this song, mix them with a volume for each, and save the mix as an MP3. Stays in this browser.">🎚 Studio</button>
     <div id="studio-panel" class="hidden">
       <div class="row"><b>🎚 Studio</b> <span>· record your own tracks over this song</span><button id="stu-play" type="button" style="margin-left:auto" title="Play the song with your tracks">▶ / ■ Play mix</button></div>
@@ -360,7 +361,7 @@
         <label class="ctl" title="For a USB keyboard: the one lit key is the chord's root; press it and the keyboard plays the whole chord while you hold it. Hand position stays real.">🎹 1-key chords
         <span><input type="checkbox" id="kl-easy"> <select id="kl-tone"></select></span>
       </label>
-        <label class="ctl" title="Fixed tempo and Listen: how far ahead of the chart the keys light, so your hand moves before the block reaches the line. Follow me always shows the current chord.">Light ahead
+        <label class="ctl" title="Fixed tempo and Just listen: how far ahead of the chart the keys light, so your hand moves before the block reaches the line. Follow me always shows the current chord.">Light ahead
         <span><input type="range" id="kl-lead" min="0" max="1" step="0.1" style="width:90px"> <span id="kl-lead-v" style="font-size:12px;color:var(--dim)"></span></span>
       </label>
         <label class="ctl" title="The keyboard's MIDI IN Navigate channels (Casio: right 4, left 3)">Light channels
@@ -379,7 +380,7 @@
         <label class="ctl" title="Everything you play sounds like the right chord (from your chord sheet, if you added one). Guitar: whichever fret you hold, it plays the chord that's due (Computer sound or Silent). USB keyboard: any key makes the keyboard play the chord that's due. You are still graded on what you played (the right fret, or the chord's root key). In Follow me the song keeps moving. No instrument? While a song plays, press Space to strum the chord (Shift+Space = up strum) and you're graded on timing; Esc stops.">☝️ One-finger wonder
         <input type="checkbox" id="one-finger">
       </label>
-        <label class="ctl" title="Jam with the band: drums and bass play along in Listen and Fixed tempo; in Follow me each good strum gets a bass note and a drum hit. Song style = whatever suits this song.">Band
+        <label class="ctl" title="Jam with the band: drums and bass play along in Just listen and Fixed tempo; in Follow me each good strum gets a bass note and a drum hit. Song style = whatever suits this song.">Band
         <select id="band"><option value="auto">Song style</option><option value="folk">Folk (brushes)</option><option value="country">Country (train beat)</option><option value="rock">Rock</option><option value="off">Off</option></select>
       </label>
         <label class="ctl" title="How many strums each bar is split into (Follow me moves one block per strum)">Strums per bar
@@ -388,10 +389,10 @@
         <label class="ctl" title="How Listen/Backing strum, and the arrows in the chart: Easy = down-strums on the beat, Medium = a few up-strums, Full = the song's real pattern">Strum pattern
         <select id="strum-level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="full">Full</option></select>
       </label>
-        <label class="ctl" title="Play the tune during Listen and Fixed tempo"><input type="checkbox" id="melody" checked> Melody</label>
-        <label class="ctl hidden" id="vocals-ctl" title="Songs with a recorded singer: the words are sung during Listen and Fixed tempo (instead of the Melody tune). Not in Follow me."><input type="checkbox" id="vocals" checked> Vocals</label>
+        <label class="ctl" title="Play the tune during Just listen and Fixed tempo"><input type="checkbox" id="melody" checked> Melody</label>
+        <label class="ctl hidden" id="vocals-ctl" title="Songs with a recorded singer: the words are sung during Just listen and Fixed tempo (instead of the Melody tune). Not in Follow me."><input type="checkbox" id="vocals" checked> Vocals</label>
         <label class="ctl" id="click-ctl"><input type="checkbox" id="click" checked> Click (Fixed tempo)</label>
-        <label class="ctl" id="backing-ctl" title="Fixed tempo: the computer plays the chords (like Listen) while you play along"><input type="checkbox" id="backing"> Backing (Fixed tempo)</label>
+        <label class="ctl" id="backing-ctl" title="Fixed tempo: the computer plays the chords (like Just listen) while you play along"><input type="checkbox" id="backing"> Backing (Fixed tempo)</label>
       </div>
     </div>
   </div>
@@ -462,7 +463,7 @@
         <div id="ext-pick" class="ext-pick"></div>
         <div class="ext-small"><b>Experimental.</b> StrumAlong listens, finds where you are in the song and keeps the lane in step: start mid-song, pause, skip, it follows. Keys: <b>T</b> tap the first beat · <b>←</b> <b>→</b> nudge 50 ms · <b>L</b> lock again. The microphone is only analysed live: <b>never recorded, saved or sent</b>. The Tempo slider can't slow another app's music.<br><b>Use legitimate music only:</b> your own subscription or purchase, used within that service's terms. You're responsible for how you use it: see the <a href="https://github.com/strumalong9779/StrumAlong#terms-of-use" target="_blank" rel="noopener">Terms of use</a>.</div>
       </div>
-      <div id="yt-note"><span class="yt-about"><b>🎸 Rock Out</b> · plays along with the artist's official video on YouTube · use ▶ Listen or Fixed tempo · the Tempo slider slows it down<br></span><span style="display:inline-block;margin:6px 0 2px"><button id="yt-again" type="button" class="hidden" title="Loads the video again">↻ Black or stuck video? Load it again</button> <button id="sheet-btn" type="button">🔎 Find the words (and chords)</button> <button id="sheet-mode" type="button" class="hidden"></button> <span id="sheet-status"></span></span><br><span id="yt-terms">Uses YouTube's player: by playing you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> · </span><a href="https://github.com/strumalong9779/StrumAlong/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></div>
+      <div id="yt-note"><span class="yt-about"><b>🎸 Rock Out</b> · plays along with the artist's official video on YouTube · press ▶ Start in Fixed tempo · the Tempo slider slows it down<br></span><span style="display:inline-block;margin:6px 0 2px"><button id="yt-again" type="button" class="hidden" title="Loads the video again">↻ Black or stuck video? Load it again</button> <button id="sheet-btn" type="button">🔎 Find the words (and chords)</button> <button id="sheet-mode" type="button" class="hidden"></button> <span id="sheet-status"></span></span><br><span id="yt-terms">Uses YouTube's player: by playing you agree to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> · </span><a href="https://github.com/strumalong9779/StrumAlong/blob/main/PRIVACY.md" target="_blank" rel="noopener">Privacy</a></div>
     </div>
 
     <div id="lane-wrap" class="panel" style="padding:10px">

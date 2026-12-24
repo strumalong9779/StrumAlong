@@ -141,7 +141,7 @@ const hearKeep = H => H.map(x => [x.w, Math.round(x.a * 100) / 100, Math.round(x
 function hearKept(d) {   // what was heard, as the two hearings (from the lines themselves if the hearings weren't kept)
   if (d?.h) return [0, 1].map(p => d.h.filter(x => x[3] === p).map(([w, a, b]) => ({ w, a, b })));
   if (!d?.ear) return null;
-  const H = d.lines.flatMap(l => (l.w ? wordsOf(l.s).map((w, k) => ({ w, a: l.w[k], b: Math.min(l.w[k + 1] ?? 1e9, l.w[k] + 0.3 + 0.45 * syll(w)) })) : [])).filter(x => x.a != null); return H.length > 9 ? [H, H] : null;
+  const H = (d.was || d.lines).flatMap(l => (l.w ? wordsOf(l.s).map((w, k) => ({ w, a: l.w[k], b: Math.min(l.w[k + 1] ?? 1e9, l.w[k] + 0.3 + 0.45 * syll(w)) })) : [])).filter(x => x.a != null); return H.length > 9 ? [H, H] : null;
 }
 const HEAR_AD = /^(you (might|may) also like.*|see .{0,40} live|get tickets.*|\d*\s*embed|\d+ contributors?.*|translations?|written by.*|writer\(?s?\)?:.*|source:.*|lyrics powered by.*|submit corrections.*|related.*|.{0,60}lyrics)$/i;   // what lyric pages put between the lines
 function hearCheck(text, d) {   // lyrics (or a whole copied web page) against what was heard → { lines, heard, fixed } or null if it's another song
@@ -152,7 +152,7 @@ function hearCheck(text, d) {   // lyrics (or a whole copied web page) against w
   const at = hearTimes(L, H0, H1).lines.map((l, i) => (l.hit >= 0.5 && wordsOf(l.s).length >= 2 ? i : -1)).filter(i => i >= 0); if (!at.length) return null;
   const G = []; at.forEach((i, k) => { if (k && i - at[k - 1] <= 7) G[G.length - 1].push(i); else G.push([i]); });
   const g = G.reduce((a, b) => (b.length > a.length ? b : a)); L = L.slice(g[0], g[g.length - 1] + 1);
-  const r = hearTimes(L, H0, H1), sung = r.lines.filter(l => l.hit > 0).length; if (r.heard < 0.5 || sung < 4) return null;
+  const r = hearTimes(L, H0, H1), sung = r.lines.filter(l => l.hit > 0).length; if (r.heard < 0.5 || sung < Math.min(4, Math.max(2, L.length))) return null;
   // a line nobody heard stays only if there is room for it between its neighbours
   const room = s => wordsOf(s).reduce((a, w) => a + syll(w), 0) * 0.25;
   let out = r.lines.filter((l, i) => { if (l.t == null) return false; if (!l.guess) return true; const p = r.lines[i - 1], n = r.lines.slice(i + 1).find(x => !x.guess && x.t != null); return n && n.t - Math.max(p.z ?? p.t, l.t) >= room(l.s); });
@@ -164,14 +164,46 @@ function hearCheck(text, d) {   // lyrics (or a whole copied web page) against w
     let best = null; for (const s of K) { const n = wordsOf(s).length, W = R.slice(0, n + 3), [l] = hearTimes([s], W, W).lines; if (l.w && l.hit >= 0.6) { const v = l.hit * Math.min(n, 8) - 0.5 * W.filter(x => x.a < l.t - 0.01).length; if (!best || v > best.v) best = { l, v, end: l.z }; } }
     if (!best) { R = R.slice(1); continue; } out.push(best.l); R = R.filter(x => x.a > best.end - 0.05 && x.a > best.l.t);
   }
+  out.push(...hearRepeat(L, out, H0, H1));
+  // only a part of the song was pasted (one verse, say): change that part and leave the rest alone
+  const oldN = d.lines.reduce((a, l) => a + wordsOf(l.s).length, 0), newN = r.lines.reduce((a, l) => a + (l.t != null ? wordsOf(l.s).length : 0), 0), part = L.length < 8 || newN < oldN * 0.4;
+  if (part) { const own = r.lines.filter(l => l.t != null && !l.guess), a = own[0].t - 1, b = Math.max(...own.map(l => l.z ?? l.t)); out = r.lines.filter(l => l.t != null).concat(d.lines.filter(l => l.t != null && (l.t < a || l.t > b))); }
   out.sort((a, b) => a.t - b.t);
   const old = d.lines.flatMap(l => wordsOf(l.s).map(hNorm)), neu = out.flatMap(l => wordsOf(l.s).map(hNorm)), m = hearMatch(old, neu);
-  return { lines: out.map(({ s, t, w }) => (w ? { s, t, w } : { s, t })), heard: r.heard, fixed: old.filter((w, i) => m[i] < 0 || neu[m[i]] !== w).length };
+  const was = new Array(neu.length).fill(null); m.forEach((j, i) => { if (j >= 0) was[j] = old[i]; });
+  let gone = m.filter(j => j < 0).length, added = was.filter(w => w == null).length; const swap = Math.min(gone, added), changed = swap + was.filter((w, j) => w != null && w !== neu[j]).length;
+  gone -= swap; added -= swap;   // a wrong word out and the right one in is one word put right
+  return { lines: out.map(({ s, t, w }) => (w ? { s, t, w } : { s, t })), heard: r.heard, part, words: neu.length, gone, changed, added, fresh: was.map((w, j) => w !== neu[j]), fixed: gone + changed + added };
 }
-function hearUse(text) {   // put the checked words in place; the ones it heard are kept for going back
+// A stretch where somebody clearly sings but too much was misheard to match any line: the sheet's own run of lines that lasts
+// as long and sounds most like it, with the word timing those lines had elsewhere in the song.
+function hearRepeat(L, out, H0, H1) {
+  const S0 = out.slice().sort((a, b) => a.t - b.t), span = l => [l.t - 0.3, Math.max(l.z ?? l.t, l.w ? l.w[l.w.length - 1] : l.t) + 0.3], spans = S0.map(span), add = [], times = {}; L.concat(S0.map(l => l.s).filter((x, i, A) => A.indexOf(x) !== i)).forEach(x => { times[x] = (times[x] || 0) + 1; });
+  const tpl = {}; S0.forEach((l, i) => { if (!l.w || !(l.hit >= 0.6)) return; const n = S0[i + 1], e = span(l)[1] - l.t + 0.7, d = n && n.t - l.t < e + 4 ? n.t - l.t : e; if (!tpl[l.s] || l.hit > tpl[l.s].hit) tpl[l.s] = { hit: l.hit, d, w: l.w.map(x => x - l.t) }; });
+  const free = H0.filter(x => !spans.some(([a, b]) => x.a >= a && x.a <= b)), runs = [];
+  free.forEach((x, i) => { const p = free[i - 1]; if (p && x.a - p.a < 5 && !S0.some(l => l.t > p.a && l.t < x.a)) runs[runs.length - 1].push(x); else runs.push([x]); });
+  for (const R of runs) {
+    const a = R[0].a, len = R[R.length - 1].b - a; if (R.length < 6 || len < 6 || R.length / len < 0.5) continue;
+    const twice = R.filter(x => H1.some(y => Math.abs(y.a - x.a) < 1)).length; if (twice < R.length / 2) continue;   // only one hearing thought so
+    const pv = S0.filter(l => l.t <= a).pop(), lo = pv ? span(pv)[1] - 0.3 : -1e9, nx = S0.find(l => l.t > a), hi = nx ? nx.t : 1e9; let best = null;
+    for (let i = 0; i < L.length; i++) { const seq = []; let d = 0; for (let j = i; j < Math.min(L.length, i + 6); j++) {
+      const T = tpl[L[j]]; if (!T || times[L[j]] < 2) break;   // only what the song repeats: a chorus, not a verse
+      seq.push([L[j], d]); d += T.d; if (d > len * 1.4 + 2) break; if (d < len * 0.75) continue;
+      for (let k = 0; k < Math.min(4, tpl[L[i]].w.length); k++) {   // the first word heard may be the line's second or third
+        const t = a - tpl[L[i]].w[k]; if (t < lo - 0.3 || t + d > hi + 1.5) continue; let hits = 0, n = 0;
+        for (const [x, o] of seq) wordsOf(x).forEach((w, q) => { n++; const at = t + o + tpl[x].w[q]; if (R.some(y => Math.abs(y.a - at) < 1.2 && hSim(hNorm(w), hNorm(y.w)) >= 0.6)) hits++; });
+        const v = hits / n - Math.abs(d - len) / len * 0.3; if (hits >= 3 && hits / n >= 0.15 && (!best || v > best.v + 1e-6)) best = { v, t, seq: seq.slice() };
+      }
+    } }
+    if (best) for (const [x, o] of best.seq) { const T = tpl[x], t = best.t + o; add.push({ s: x, t, w: T.w.map(y => t + y), z: t + T.w[T.w.length - 1] }); }
+  }
+  return add;
+}
+function hearUndo() { if (!KAR.d?.was) return; const { was, mine, ...k } = KAR.d; KAR.d = { ...k, lines: was }; S.sheetReport = ''; karSave(); karLoad(); lastKey = ''; renderAll(); }
+function hearUse(text, quiet) {   // put the checked words in place; the ones it heard are kept for going back
   const d = KAR.d, r = hearCheck(text, d); if (!r) return null;
   KAR.d = { ...d, lines: r.lines, ear: 1, mine: 1, was: d.was || d.lines }; KAR.plan = null; KAR.key = ''; karSave(); karButtons(); lastKey = ''; renderAll();
-  S.sheetReport = `✅ Checked against your lyrics: ${r.fixed} word${r.fixed === 1 ? '' : 's'} put right`; if ($('sheet-status')) $('sheet-status').textContent = S.sheetReport; showMsg('✅ Words checked', 1600);
+  S.sheetReport = `✅ Checked against your lyrics: ${r.fixed} word${r.fixed === 1 ? '' : 's'} put right${r.part ? '. You copied part of the song, so the rest is unchanged' : ''}`; if ($('sheet-status')) $('sheet-status').textContent = S.sheetReport; if (!quiet) showMsg(r.fixed ? `✅ ${r.fixed} word${r.fixed === 1 ? '' : 's'} put right` : '✅ All words were right', 2600);
   return r;
 }
 function hearJoin(H0, H1) {   // no words given: the first hearing, without what only it "heard" in a quiet spot, plus runs only the second one caught

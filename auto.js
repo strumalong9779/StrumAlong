@@ -8,17 +8,12 @@ const AUTO = { tick: null, at: -1e9, ahead: 60 };   // last eighth played, when 
 
 function setAuto(on) {
   S.auto = !!on; AUTO.tick = null;
-  const b = $('auto-btn'); b.classList.toggle('on', S.auto); b.setAttribute('aria-pressed', S.auto);
+  if (on) S.who = 'auto'; else if (S.who === 'auto') S.who = 'me';
+  renderWho();
   if (on) { ensureAudio(); loadSamples(); if (S.inst === 'piano' && !pianoToKbd()) loadPiano(); }
   lastKey = ''; renderAll();
 }
-function toggleAuto() {
-  if (S.auto && S.playing && !S.demo) { setAuto(false); return; }   // playing on: your turn
-  if (S.demo) stop();
-  if (S.mode !== 'fixed') document.querySelector('#mode-seg [data-mode=fixed]').click();   // it keeps time, so the song has to
-  setAuto(true);
-  if (!S.playing) start();
-}
+function toggleAuto() { if (S.playing && S.mode !== 'fixed' && !S.auto) stop(); setWho(S.auto ? 'me' : 'auto'); }   // it needs the song to keep time: Start sees to that
 // Called every frame. Works on a grid of eighths, like the Easy / Medium / Full strum patterns.
 function autoTick() {
   if (!S.auto || !timed() || S.demo || !S.audio || !S.slots.length) return;
@@ -45,9 +40,8 @@ function autoBass(chord, alt, at, vel) { playBass(chord, alt, at, vel); }
 
 (function initAuto() {
   const b = document.createElement('button'); b.id = 'auto-btn'; b.type = 'button'; b.textContent = '✨ Auto-strum';
-  b.title = 'StrumAlong strums for you, perfectly in time, so you can hear how your part goes. Press Space to take over (key: A)';
-  $('listen').after(b); b.onclick = () => { b.blur(); toggleAuto(); };
-  const st = document.createElement('style'); st.textContent = '#auto-btn.on{background:#5b3fd6;border-color:#8f78ff;color:#fff}'; document.head.appendChild(st);
+  b.title = 'StrumAlong strums for you, perfectly in time, so you can hear how your part goes. Choose it, then press Start. Space takes over (key: A)';
+  $('listen').before(b); b.onclick = () => { b.blur(); if (S.playing && S.mode !== 'fixed') stop(); setWho('auto'); };
   window.addEventListener('keydown', e => {
     if (e.code !== 'KeyA' || e.repeat || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || S.mode === 'free') return;
     e.preventDefault(); toggleAuto();

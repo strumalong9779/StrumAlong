@@ -260,12 +260,12 @@ dialog#kar-dlg{background:var(--panel);color:var(--fg);border:1px solid #3a404b;
   document.body.appendChild(d);
   d.addEventListener('keydown', e => e.stopPropagation());
   $('kar-btn').onclick = () => openKar(); $('kar-cancel').onclick = () => { d.close(); karLoad(); }; $('kar-text').oninput = karFrom;
-  $('kar-text').addEventListener('paste', e => { const L = karTimed(e.clipboardData?.getData('text') || ''); if (L) { e.preventDefault(); d.close(); karLoadTimed(L); } });
+  $('kar-text').addEventListener('paste', e => { const L = karTimed(e.clipboardData?.getData('text') || ''); if (L) { e.preventDefault(); d.close(); karLoadTimed(L); } else if (KAR.d) setTimeout(() => karNote('Now click Save the words. The timing stays.'), 0); });
   $('kar-find').onclick = () => { d.close(); KAR.d?.ear ? openFind(true, false, true) : openFind(true); };
   $('kar-check').onclick = () => openFind(true, false, true);
   $('kar-export').onclick = karSaveFile; $('kar-import').onclick = () => $('kar-file').click();
   $('kar-file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 2e7) { karNote('That file is too big to be a words file.', 1); return; } karImport(await f.text()); };
-  $('kar-was').onclick = () => { const { was, mine, ...k } = KAR.d; KAR.d = { ...k, lines: was }; karSave(); d.close(); karLoad(); lastKey = ''; renderAll(); };
+  $('kar-was').onclick = () => { d.close(); hearUndo(); };
   $('kar-remove').onclick = () => { KAR.d = null; karSave(); d.close(); karLoad(); lastKey = ''; renderAll(); };
   $('kar-go').onclick = () => {
     karTake(); if (!KAR.d.lines.length) { karNote('Put the words in first.', 1); KAR.d = null; return; }

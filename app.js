@@ -2,7 +2,13 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.31.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.32.0';   // bump this for every release (also data-version at the top of index.html), and add a line to CHANGELOG.md
+// The code is always fetched fresh, but after an update the browser can still show its stored copy of the page itself, and old
+// page + new code don't fit together. Then get the page fresh, once, and start over.
+if (document.documentElement.dataset.version !== APP_VERSION && /^http/.test(location.protocol)) {
+  let done = null; try { done = sessionStorage.getItem('fresh'); sessionStorage.setItem('fresh', APP_VERSION); } catch { done = APP_VERSION; }
+  if (done !== APP_VERSION) fetch(location.pathname, { cache: 'reload' }).then(() => location.reload(), () => {});
+}
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -130,12 +136,28 @@ function buildSlots() {
   S.voxSegs = segs.map((g, i) => ({ a: g.vStart + vs, b: i < segs.length - 1 ? segs[i + 1].vStart + vs : Infinity,
                                      off: g.vi * (song.vocal?.verseBeats || vb) }));
 }
+// ▶ Start is the one way to start, in every mode, and it turns into ■ Stop. The buttons next to it only choose who plays.
+function playLabel() { const b = $('start'); b.textContent = S.playing ? '■ Stop' : '▶ Start'; b.classList.toggle('stop', S.playing); }
+function startStop() {
+  if (S.playing) { stop(); return; }
+  if (S.mode === 'free' || (S.auto && S.mode !== 'fixed')) { S.mode = 'fixed'; store.set('mode', S.mode); S.modeBeforeRock = null; resetRun(); renderControls(); }   // these need the song to keep time
+  if (window.EXT?.on && !EXT.an && ytSong()) { extListen(); return; }   // music from another app: listen for it
+  if (S.who === 'listen') listen(); else start();
+}
+function setWho(w) {   // 'me', 'auto' or 'listen'
+  if (S.playing && (S.demo || w === 'listen')) stop();   // changing between hearing the song and playing it: press Start again
+  S.who = w; setAuto(w === 'auto');
+}
+function renderWho() { const w = S.who || 'me'; for (const [id, k] of [['me-btn', 'me'], ['auto-btn', 'auto'], ['listen', 'listen']]) { const b = $(id); if (!b) continue; b.classList.toggle('on', w === k); b.setAttribute('aria-pressed', w === k); } }
+if (!document.getElementById('me-btn')) {   // an older copy of the page that couldn't be refreshed: make the missing buttons
+  const w = document.createElement('span'); w.className = 'seg'; w.id = 'who-seg'; $('start').after(w); const b = document.createElement('button'); b.id = 'me-btn'; b.type = 'button'; b.textContent = '🎸 I play'; w.append(b, $('listen')); $('listen').textContent = '🎧 Just listen';
+}
 function resetRun() {
   buildSlots();
   S.freeLog = [];
   S.playing = false; S.demo = false; S.pos = 0; S.shownPos = 0; S.t0 = 0; S.marks = []; S.last = null; S.okTimes = [];
   S.stats = { ok:0, early:0, late:0, wrong:0, miss:0, errSum:0, errN:0, tries:0 };
-  $('start').textContent = 'Start'; $('listen').textContent = '▶ Listen';
+  playLabel();
   hideMsg();
   renderAll();
 }
@@ -740,7 +762,7 @@ function start() {
   if (S.demo || S.mode === 'fixed' || S.pos >= S.slots.length || S.slots.every(x => x.res)) resetRun();   // Fixed tempo always starts at the top: clean marks
   ensureAudio();
   S.playing = true;
-  $('start').textContent = 'Stop';
+  playLabel();
   if (S.mode === 'fixed') { anchorClock(); ytStart(); }
   renderAll();
 }
@@ -768,17 +790,17 @@ async function listen() {
   }
   S.demo = true; S.playing = true; S.demoTick = 0;
   anchorClock(); ytStart();
-  $('listen').textContent = '■ Stop listening';
+  playLabel();
   renderAll();
 }
 function stop() {
   S.playing = false; S.demo = false; ytStop();
-  $('start').textContent = 'Start'; $('listen').textContent = '▶ Listen'; hideMsg(); renderAll();
+  playLabel(); hideMsg(); renderAll();
 }
 function finish() {
   const wasDemo = S.demo;
   S.playing = false; S.demo = false; ytStop();
-  $('start').textContent = 'Start'; $('listen').textContent = '▶ Listen';
+  playLabel();
   showMsg(wasDemo ? 'Your turn' : 'Done', 2500);
   renderAll();
 }
@@ -1096,7 +1118,7 @@ function renderControls() {
   $('tempo-val').textContent = `${+(+S.tempo).toFixed(1)} BPM` + (Math.abs(S.tempo - normal) < 0.05 ? ' (normal)' : ` · ${Math.round(100 * S.tempo / normal)}%`);
   const free = S.mode === 'free';
   $('tempo-ctl').classList.toggle('hidden', free);   // tempo applies to Fixed tempo and Listen
-  ['start', 'listen', 'restart', 'verse-pick', 'auto-btn'].forEach(id => $(id)?.classList.toggle('hidden', free));
+  ['restart', 'verse-pick', 'who-seg'].forEach(id => $(id)?.classList.toggle('hidden', free)); renderWho();
   $('spb').parentElement.classList.toggle('hidden', free);
   $('click-ctl').classList.toggle('hidden', S.mode !== 'fixed');
   $('backing-ctl').classList.toggle('hidden', S.mode !== 'fixed');
@@ -1151,7 +1173,7 @@ function renderNow() {
   $('now-card').style.background = `linear-gradient(90deg, ${col}33, #1b1e24 70%)`;
   const doneCount = S.slots.filter(s => s.res).length;
   $('now-sub').textContent = S.demo ? 'Listening — watch the frets and words' : !S.playing
-    ? (oneFingerOn() ? '⌨️ Press Space to start — then Space to strum along (Shift+Space = up, Esc = stop)'
+    ? (S.who === 'listen' ? 'Press Start or Space to hear the song' : S.auto ? '✨ Press Start or Space — StrumAlong strums for you' : oneFingerOn() ? '⌨️ Press Space to start — then Space to strum along (Shift+Space = up, Esc = stop)'
       : S.mode === 'follow' ? (spaceOn() ? 'Strum, or press Space on each block — the song waits for you (Esc = stop)' : 'Strum to begin — the song waits for you')
       : spaceOn() ? 'Press Start or Space — one bar count-in, then strum or press Space on each block (Esc = stop)' : 'Press Start — one bar count-in')
     : `${S.auto && timed() ? '✨ Auto-strum · Space = take over · ' : spaceOn() ? '⌨️ Space = strum · ' : ''}${f ? FRET_NAMES[f] + ' fret · ' : 'not set up in Easy Chord · '}${doneCount}/${S.slots.length}`;
@@ -2135,14 +2157,14 @@ $('settings-btn').onclick = e => { e.stopPropagation(); $('settings-panel').clas
 document.addEventListener('click', e => { if (!$('settings-grp').contains(e.target)) $('settings-panel').classList.add('hidden'); });
 
 // ---------- UI wiring ----------
-$('start').onclick = () => S.playing ? stop() : start();
+$('start').onclick = () => startStop(); $('me-btn').onclick = () => setWho('me');
 $('restart').onclick = () => { if (ytSong()) ytStop(); resetRun(); };
-$('listen').onclick = () => listen();
+$('listen').onclick = () => setWho('listen');
 $('lights-btn').onclick = () => connectLights();
 $('mic-btn').onclick = () => MIC.on ? micStop() : micStart();
 renderMicChip();
 document.querySelectorAll('#mode-seg button').forEach(b => b.onclick = () => {
-  S.mode = b.dataset.mode; store.set('mode', S.mode); S.modeBeforeRock = null; resetRun();
+  S.mode = b.dataset.mode; store.set('mode', S.mode); S.modeBeforeRock = null; if (S.mode !== 'fixed' && S.auto) setWho('me'); resetRun();
 });
 $('app-ver').textContent = 'v' + APP_VERSION;
 document.querySelectorAll('#sound-seg button').forEach(b => b.onclick = () => {
@@ -2217,7 +2239,7 @@ window.addEventListener('keydown', e => {
   if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.metaKey && !e.ctrlKey && !e.altKey && !$('ytvol-ctl').classList.contains('hidden')) {
     e.preventDefault(); const was = YTV.muted ? 0 : S.ytVol; YTV.muted = false; ytVolume(was + (e.key === 'ArrowUp' ? 10 : -10)); return;
   }
-  if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; if (!spaceStrum(e.shiftKey)) S.playing ? stop() : start(); }
+  if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; if (!spaceStrum(e.shiftKey)) startStop(); }
   else if (e.key === 'Escape' && S.playing && spaceOn()) stop();
   else if (/^Digit[1-7]$/.test(e.code)) fakeStrum(+e.code.slice(5), e.shiftKey);
   else if (e.key === 'ArrowRight' && S.mode === 'follow') { S.pos = Math.min(S.slots.length - 1, S.pos + 1); renderAll(); }

@@ -406,7 +406,7 @@ function beatSave() {
   S.band = 'mine'; store.set('band', 'mine'); beatEnsureStyle();
   if (typeof loadBass === 'function') loadBass();
   if (typeof renderControls === 'function') renderControls();
-  BEAT.msg = '💾 Saved. The band now plays your beat: ⚙ Settings → Band → 🥁 My beat. Press ▶ Listen or Fixed tempo on any song.';
+  BEAT.msg = '💾 Saved. The band now plays your beat: ⚙ Settings → Band → 🥁 My beat. Choose 🎧 Just listen or Fixed tempo, then press Start.';
   beatRender();
 }
 
