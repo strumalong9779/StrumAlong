@@ -22,7 +22,7 @@
 
 ## Mix and save
 
-8. **Click ▶ / ■ Play mix** to hear everything together.
+8. **Click 🎚 Hear my mix** to hear everything together.
 9. **Set each track's volume** with its slider (②). **M** mutes a track, **S** plays it alone.
 10. **Not happy with a take?** Click its **⏺** and record it again. **↶** brings the last take back. **🗑** deletes the track.
 11. **Click ⬇ MP3** (③). The mix goes to your **Downloads** folder: play it, send it, put it on your phone.

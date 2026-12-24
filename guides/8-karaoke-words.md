@@ -38,7 +38,7 @@ Singing is harder to understand than talking, so some words will be wrong, and n
 
 Nothing loads? Click the box in the window and press **⌘V** (Ctrl + V). And check that the page has real text: on Facebook or Pinterest the words are often a picture, which can't be copied. If you can't highlight single words with the mouse, pick another page.
 
-StrumAlong finds the words in the page and matches them with what it heard. Wrong words are put right, made-up ones go, and every word keeps its timing. It then shows what it did, with the new words in green. Click **▶ Start, and sing**, **Done**, or **↶ Undo**. If the page belongs to another song, it says so and changes nothing.
+StrumAlong finds the words in the page and matches them with what it heard. Wrong words are put right, made-up ones go, and every word keeps its timing. It then shows what it did, with the new words in green. Click **Done**, or **↶ Undo** to go back. Then press **▶ Start** to sing. If the page belongs to another song, it says so and changes nothing.
 
 ![Check the words](img/g8-check.png)
 
@@ -57,7 +57,7 @@ This works in the other order too. If the right words are already in the window 
 
 ## Rather tap it yourself?
 
-Open **Or tap the timing yourself** in the window, choose **each line** or **each word**, and click **▶ Start and tap**. Then press **Space** the moment each one starts.
+Open **Or tap the timing yourself** in the window, choose **each line** or **each word**, and click **⏺ Record my taps**. Then press **Space** the moment each one starts.
 
 ![Tapping the lines](img/g8-tap.png)
 
