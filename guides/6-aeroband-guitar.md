@@ -19,13 +19,13 @@
 5. **Pick Kumbaya** in the song menu, choose **Follow me** (③), and press **Start**.
 6. **Hold the bright fret and strum** (④). The fret that's lit on the guitar is the chord to play; the same number and colour show on screen. **The song waits for you** (⑤): each good strum moves it on, at your pace.
 
-Want to hear it first? Press **▶ Listen**: the computer plays and sings it while the frets light along.
+Want to hear it first? Choose **🎧 Just listen** and press **▶ Start**: the computer plays and sings it while the frets light along.
 
 ## Level up
 
 - **Keep time:** **Fixed tempo** plays at a steady pace with a click. Start slow with the **Tempo** slider.
 - **Make it sound like music:** **⚙ Settings → Strum style**: Boom-chuck, Fingerpick, Arpeggio, Rock 8ths or Pop-rock. Strum **up** to walk the bass into the next chord.
-- **Jam with the band:** in Listen and Fixed tempo, drums and bass play along. The **Band** and **Voice** sliders mix them.
+- **Jam with the band:** in Just listen and Fixed tempo, drums and bass play along. The **Band** and **Voice** sliders mix them.
 - **Hand it to a beginner:** **⚙ Settings → ☝️ One-finger wonder**. Whatever fret they hold, the computer plays the right chord, and they're still graded on the fret.
 - **Hear exactly what you play:** **Natural** plays the strings you actually press, like a real guitar (StrumAlong turns Easy Chord off). **Guitar** uses the guitar's own speaker instead.
 

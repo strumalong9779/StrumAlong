@@ -22,7 +22,7 @@ The words come up by themselves when the song is over.
 
 ## Sing
 
-6. **Press Start** (or Space), or **✨ Auto-strum** to have the chords played for you while you sing.
+6. **Press ▶ Start** (or Space). To have the chords played for you while you sing, choose **✨ Auto-strum** first.
 
 The words fill with yellow as they're sung. After a long break, yellow dots count you in: ● ● ● ●.
 
@@ -36,9 +36,13 @@ Singing is harder to understand than talking, so some words will be wrong, and n
 2. **Open a page with the song's words.** With or without chords, both work.
 3. **Copy the whole page:** **⌘A** then **⌘C** (on Windows, Ctrl + A then Ctrl + C), and **come back to StrumAlong**.
 
-StrumAlong finds the words in the page and matches them with what it heard. Wrong words are put right, made-up ones go, and every word keeps its timing. If the page belongs to another song, it says so and changes nothing.
+Nothing loads? Click the box in the window and press **⌘V** (Ctrl + V). And check that the page has real text: on Facebook or Pinterest the words are often a picture, which can't be copied. If you can't highlight single words with the mouse, pick another page.
+
+StrumAlong finds the words in the page and matches them with what it heard. Wrong words are put right, made-up ones go, and every word keeps its timing. It then shows what it did, with the new words in green. Click **▶ Start, and sing**, **Done**, or **↶ Undo**. If the page belongs to another song, it says so and changes nothing.
 
 ![Check the words](img/g8-check.png)
+
+![What came in](img/g8-done.png)
 
 **Just one word wrong?** Click **🎤 Fix the words**, correct it, and click **Save the words**. **↶ Back to what it heard**, in the same window, undoes the check.
 

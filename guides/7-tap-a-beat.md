@@ -37,7 +37,7 @@ On speakers, the click stops when you start tapping, so the microphone hears onl
 ## Play with your band
 
 11. **Press 💾 Use as the band's beat** (⑤).
-12. **Pick any song** and press **▶ Listen**, or **Fixed tempo** and **Start**. The band plays your beat, and the bass follows your kick drum.
+12. **Pick any song** choose **🎧 Just listen** (or **Fixed tempo** to play along) and press **▶ Start**. The band plays your beat, and the bass follows your kick drum.
 
 Want the usual band back? **⚙ Settings → Band** → Song style, Folk, Country or Rock. Your beat stays there as **🥁 My beat**.
 
