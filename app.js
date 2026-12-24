@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.30.0';   // bump this for every release, and add a line to CHANGELOG.md
+const APP_VERSION = '1.30.1';   // bump this for every release, and add a line to CHANGELOG.md
 
 // ---------- constants ----------
 const FRET_COLORS = { 1:'#34c759', 2:'#2f6fe0', 3:'#e5443b', 4:'#9b59e0', 5:'#62cdf5', 6:'#f5d33d', 7:'#f26fb4' };
@@ -1499,9 +1499,33 @@ function ytLocalTempo(vt) {
   return 60 * (b - a) / (m[b] - m[a]);   // averaged over about two bars, so the readout stays steady
 }
 function ytStop() { if (YTV.pre) { const h = YTV.pre.hush; YTV.pre = null; if (h) ytVolume(); } if (YTV.player && YTV.ready) YTV.player.pauseVideo(); }
+// YouTube's player sometimes gets stuck: a black box that says "not started" or "buffering", or claims to play while its
+// clock stands still. Loading the video again at the same spot brings it back, so do that, and carry on from there.
+// A pause (by the player or in the video) is left alone. Before the video has played at all, "not started" may be an
+// advert, so there it only offers a button.
+function ytWatch() {
+  const p = YTV.player, now = performance.now(); if (!p.loadVideoById || (typeof EXT !== 'undefined' && EXT.on)) return;
+  const st = p.getPlayerState?.(), vt = p.getCurrentTime?.() || 0, pre = YTV.pre, w = YTV.wd ||= { vt, at: now, good: null, tries: 0 };
+  if (now - (w.seen || now) > 1500) w.at = now;   // the page itself was asleep (another tab in front): not the video's fault
+  w.seen = now;
+  if (pre?.phase === 'count') { w.at = now; w.good = pre.vt; return; }   // held on purpose
+  if (st === 1 && Math.abs(vt - w.vt) > 0.02) { w.at = now; w.vt = vt; if (vt > 0.1) YTV.played = YTV.id; $('yt-again').classList.add('hidden'); if (!pre && vt > 0.1) { if (w.good == null || vt > w.good + 5 || vt < w.good) w.tries = 0; w.good = vt; } return; }
+  if (st === 2 || st === 0) { w.at = now; return; }
+  if (now - w.at < (w.tries ? 6000 : st === 1 || st === 3 ? 4000 : 2500)) return;
+  if (YTV.played !== YTV.id) { if (now - w.at > 5000) $('yt-again').classList.remove('hidden'); return; }
+  w.at = now; if (w.tries >= 4) { showMsg('YouTube isn’t playing. Reload the page', 4000); return; }
+  w.tries++; ytAgain(pre ? pre.vt : w.good ?? vt, st);
+}
+function ytAgain(at, st) {   // load the video again at this spot
+  const pre = YTV.pre, now = performance.now(), w = YTV.wd || {}; w.vt = at; w.at = now; console.warn('youtube: stuck in state', st, 'at', at, 'loading it again');
+  if (pre) pre.since = now; else showMsg('YouTube got stuck. Picking it up again…', 1800);
+  $('yt-again').classList.add('hidden'); YTV.player.loadVideoById({ videoId: YTV.id, startSeconds: at });
+}
+$('yt-again').onclick = e => { e.currentTarget.blur(); ytAgain(YTV.pre ? YTV.pre.vt : YTV.player.getCurrentTime() || 0, 'asked'); };
 // Keep the song clock on the video's clock (corrects drift, buffering and seeking).
 function ytSync() {
-  if (!ytSong() || !YTV.ready || !timed()) return;
+  if (!ytSong() || !YTV.ready || !timed()) { if (YTV.wd) { YTV.wd = null; $('yt-again').classList.add('hidden'); } return; }
+  ytWatch();
   if (ytPre()) { YTV.lastSync = performance.now(); return; }
   const st = YTV.player.getPlayerState?.(), now = performance.now();
   const dt = Math.min(250, now - (YTV.lastSync || now)); YTV.lastSync = now;   // real time since the last frame (60 or 120 Hz screens alike)

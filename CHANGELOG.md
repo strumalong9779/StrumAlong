@@ -3,6 +3,10 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.30.1 — December 2026
+- **Fixed: the video froze and the song stopped.** YouTube's player sometimes gets stuck, with a black picture. StrumAlong now notices within a few seconds, loads the video again where it was, and carries on.
+- If the video is black from the start, a **↻ Load it again** button appears under it.
+
 ## 1.30.0 — December 2026
 - **🎤 Karaoke words, by themselves.** Click **🎤 Karaoke words**, then **👂 Listen for the words**, and let the record play once, out loud. StrumAlong hears the singing through the microphone and works out which word is sung when. From then on the words light up in time, with the chords above the words they really fall on and a countdown after long breaks.
 - **Already have the words?** Load them with 🔎 Find the words, or paste them. StrumAlong keeps yours exactly and uses the listening only for the timing. That gives the best result.
