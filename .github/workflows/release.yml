@@ -29,6 +29,7 @@ jobs:
         run: |
           cd StrumAlong; V="${TAG#v}"
           grep -qF "const APP_VERSION = '$V'" app.js || { echo "::error::app.js has another version than $TAG"; exit 1; }
+          grep -qF "data-version=\"$V\"" index.html || { echo "::error::index.html has another version than $TAG"; exit 1; }
           grep -qF "## $V " CHANGELOG.md || { echo "::error::CHANGELOG.md has no entry for $V"; exit 1; }
           for f in *.js; do node --check "$f"; done
           for f in songs/*.json; do node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$f"; done
