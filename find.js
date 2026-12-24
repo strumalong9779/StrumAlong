@@ -100,21 +100,21 @@ const titleCase = t => (t === t.toLowerCase() ? t.replace(/(^|\s)\S/g, c => c.to
 
 // ---- what came in: shown until the person moves on ----
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-function findDone({ title, facts, list, start, undo }) {
+function findDone({ title, facts, list, undo }) {   // no way to start the song here: that's what ▶ Start on the main page is for
   FIND.armed = false; $('find-form').classList.add('hidden'); $('find-done').classList.remove('hidden');
   $('find-done').innerHTML = `<div class="ok">✅ ${esc(title)}</div><ul>${facts.filter(Boolean).map(f => `<li>${f}</li>`).join('')}</ul>${list ? `<div class="cap">${list.cap}</div><div class="list" tabindex="0">${list.html}</div>` : ''}
-<div class="row"><button type="button" class="primary" id="find-start">${start.label}</button><button type="button" id="find-ok">Done</button>${undo ? '<button type="button" id="find-undo">↶ Undo</button>' : ''}</div>`;
+<div class="row"><button type="button" class="primary" id="find-ok">Done</button>${undo ? '<button type="button" id="find-undo">↶ Undo</button>' : ''}</div>`;
   const d = $('find-dlg');
-  $('find-start').onclick = () => { d.close(); start.go(); }; $('find-ok').onclick = () => d.close();
+  $('find-ok').onclick = () => d.close();
   if (undo) $('find-undo').onclick = () => { undo(); d.close(); showMsg('Back as it was', 1400); };
-  $('find-start').focus();
+  $('find-ok').focus();
 }
 function findChecked(r) {
   let n = 0;
   findDone({ title: `Got it: ${plural(r.words, 'word')}, ${plural(r.lines.length, 'line')}`,
     facts: [r.fixed ? '' : 'Every word was already right.', r.changed && `<b>${r.changed}</b> put right`, r.added && `<b>${r.added}</b> missing ${r.added === 1 ? 'word' : 'words'} added`, r.gone && `<b>${r.gone}</b> made-up ${r.gone === 1 ? 'word' : 'words'} removed`, r.part ? 'You copied a part of the song. The rest is unchanged.' : '', 'The timing stays as it was.'],
     list: { cap: r.fixed ? 'Your words now. <i>Green</i> is new:' : 'Your words:', html: r.lines.map(l => `<p>${wordsOf(l.s).map(w => (r.fresh[n++] ? `<i>${esc(w)}</i>` : esc(w))).join(' ')}</p>`).join('') },
-    start: { label: '▶ Start, and sing', go: () => { if (!S.playing) { if (S.who !== 'listen') setWho('auto'); startStop(); } } }, undo: hearUndo });
+    undo: hearUndo });
 }
 function findUse(raw, quiet) {
   if (FIND.rock && typeof karTimed === 'function') { const L = karTimed(raw || ''); if (L) { $('find-dlg').close(); karLoadTimed(L); FIND.used = raw; FIND.armed = false; store.set('findDone', true); return true; } }
@@ -144,8 +144,7 @@ function findUse(raw, quiet) {
       if (typeof karOn === 'function' && !karOn()) setTimeout(() => { S.sheetReport = 'Words early or late? Press 🎤 Karaoke words, then 👂 Listen for the words. · ' + S.sheetReport; $('sheet-status').textContent = S.sheetReport; }, 0);
       if (hu) findChecked(hu);
       else { const n = karLines(c.text).reduce((a, l) => a + wordsOf(l).length, 0), timed = typeof karOn === 'function' && karOn();
-        findDone({ title: `Got it: ${plural(n, 'word')} for ${base.title}`, facts: [only ? 'The chords are StrumAlong’s own, as before.' : 'The chords come from your sheet.', named ? '' : 'The page didn’t name this song. Is it the right one?', timed ? '' : 'The words are placed by the chords, so they can be early or late. To have them light up as they’re sung: 🎤 <b>Karaoke words</b>, then 👂 <b>Listen for the words</b>.'],
-          start: { label: '▶ Start', go: () => { if (!S.playing) startStop(); } }, undo: () => { setSheet(id, had || ''); if (!had) S.songs = S.songs.filter(x => x.id !== sheetEntryId(id)); pickSong(had ? sheetEntryId(id) : id); } }); }
+        findDone({ title: `Got it: ${plural(n, 'word')} for ${base.title}`, facts: [only ? 'The chords are StrumAlong’s own, as before.' : 'The chords come from your sheet.', named ? '' : 'The page didn’t name this song. Is it the right one?', timed ? '' : 'The words are placed by the chords, so they can be early or late. To have them light up as they’re sung: 🎤 <b>Karaoke words</b>, then 👂 <b>Listen for the words</b>.'], undo: () => { setSheet(id, had || ''); if (!had) S.songs = S.songs.filter(x => x.id !== sheetEntryId(id)); pickSong(had ? sheetEntryId(id) : id); } }); }
       if (!named) { S.sheetReport = 'Is this the right song? The page you copied didn’t name it. · ' + S.sheetReport; $('sheet-status').textContent = S.sheetReport; }
     } else {
       const t = titleCase($('find-title').value.trim()), artist = $('find-artist').value.trim();
@@ -155,7 +154,7 @@ function findUse(raw, quiet) {
       const id = 'import:' + s.title;
       S.importReport = `Added “${s.title}”: ${r.report}`; saveImport(id, s);
       S.songs = S.songs.filter(x => x.id !== id); S.songs.push({ id, song: s });
-      pickSong(id); findDone({ title: `Added “${s.title}”`, facts: [esc(r.report), 'It’s in the song menu from now on.'], start: { label: '▶ Start', go: () => { if (!S.playing) startStop(); } } });
+      pickSong(id); findDone({ title: `Added “${s.title}”`, facts: [esc(r.report), 'It’s in the song menu from now on.'] });
     }
   } catch (err) { findSay(err.message.replace(/\.$/, '') + '. Try another result.', 'bad'); FIND.used = raw; return false; }
   FIND.used = raw; FIND.armed = false; store.set('findDone', true);

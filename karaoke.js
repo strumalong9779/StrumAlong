@@ -252,7 +252,7 @@ dialog#kar-dlg{background:var(--panel);color:var(--fg);border:1px solid #3a404b;
 <textarea id="kar-text" spellcheck="false" placeholder="Empty: the words are written down by ear. Or paste them here, one line for each line that's sung, in order (repeat the chorus each time). Lyrics with times, like [00:12.30], load ready-timed."></textarea>
 <div class="r"><span id="kar-count"></span><span><button type="button" id="kar-find">🔎 Find the words</button> <button type="button" id="kar-keep">Save the words</button></span></div>
 <details id="kar-self"><summary>Or tap the timing yourself</summary><div class="r"><span>Press <kbd>Space</kbd> as <label><input type="radio" name="kar-u" value="line" checked> each line</label> <label><input type="radio" name="kar-u" value="word"> each word</label> is sung</span></div>
-<div class="r"><label>Start at <select id="kar-from"></select></label> <button type="button" id="kar-go">▶ Start and tap</button></div></details>
+<div class="r"><label>Start at <select id="kar-from"></select></label> <button type="button" id="kar-go">⏺ Record my taps</button></div></details>
 <div id="kar-msg"></div>
 <div class="r" id="kar-files"><span>Use them in another browser:</span><span><button type="button" id="kar-export" title="One file with the timed words of all your songs">💾 Save to a file</button> <button type="button" id="kar-import" title="Load a file made with Save to a file">📂 Load from a file</button><input type="file" id="kar-file" accept=".json,application/json" hidden></span></div>
 <div class="r"><span><button type="button" id="kar-remove">Remove</button> <button type="button" id="kar-was">↶ Back to what it heard</button></span><span><button type="button" id="kar-cancel">Cancel</button></span></div>

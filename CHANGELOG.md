@@ -3,6 +3,9 @@
 Version numbers: MAJOR.MINOR.PATCH. Bump PATCH for fixes, MINOR for new features, MAJOR for big changes.
 The app shows its version next to its name; update `APP_VERSION` in `app.js` and this file together.
 
+## 1.32.1 — December 2026
+- **▶ Start on the main page is now really the one way to play a song:** the window that shows your checked words no longer has a start button of its own, just **Done** and **↶ Undo**. Two buttons that do another job no longer look like Start: **⏺ Record my taps** (was ▶ Start and tap) and **🎚 Hear my mix** in the Studio (was ▶ / ■ Play mix).
+
 ## 1.32.0 — December 2026
 - **▶ Start is the one way to start,** in every mode, always in the same place, and it turns into **■ Stop**. The new buttons next to it choose who plays: **🎸 I play**, **✨ Auto-strum** or **🎧 Just listen** (was ▶ Listen). Space does the same as Start. In Free play, Start plays the song in Fixed tempo.
 - **Pasting words shows what came in:** how many words and lines, what was put right, added or removed, and your words with the new ones in green. Then it waits: **▶ Start, and sing**, **Done** or **↶ Undo**.

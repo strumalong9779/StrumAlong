@@ -2,7 +2,7 @@
 // Listens to the guitar's Bluetooth/USB MIDI, works out which chord each strum was and when,
 // lights the frets, plays the sound, and shows the song, the fret to press and timing feedback.
 'use strict';
-const APP_VERSION = '1.32.0';   // bump this for every release (also data-version at the top of index.html), and add a line to CHANGELOG.md
+const APP_VERSION = '1.32.1';   // bump this for every release (also data-version at the top of index.html), and add a line to CHANGELOG.md
 // The code is always fetched fresh, but after an update the browser can still show its stored copy of the page itself, and old
 // page + new code don't fit together. Then get the page fresh, once, and start over.
 if (document.documentElement.dataset.version !== APP_VERSION && /^http/.test(location.protocol)) {
@@ -137,7 +137,7 @@ function buildSlots() {
                                      off: g.vi * (song.vocal?.verseBeats || vb) }));
 }
 // ▶ Start is the one way to start, in every mode, and it turns into ■ Stop. The buttons next to it only choose who plays.
-function playLabel() { const b = $('start'); b.textContent = S.playing ? '■ Stop' : '▶ Start'; b.classList.toggle('stop', S.playing); }
+function playLabel() { const b = $('start'); b.textContent = S.playing ? '■ Stop' : '▶ Start'; b.classList.toggle('stop', S.playing); const m = $('stu-play'); if (m) m.textContent = S.playing ? '■ Stop' : '🎚 Hear my mix'; }
 function startStop() {
   if (S.playing) { stop(); return; }
   if (S.mode === 'free' || (S.auto && S.mode !== 'fixed')) { S.mode = 'fixed'; store.set('mode', S.mode); S.modeBeforeRock = null; resetRun(); renderControls(); }   // these need the song to keep time
